@@ -85,6 +85,21 @@ main{padding:22px 0 10px}
 .pal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .pal button{aspect-ratio:1;min-height:44px;border-radius:12px;border:3px solid transparent}
 .pal button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--bg)}
+.sqbar{height:10px;border-radius:5px;background:var(--line);margin-top:12px;overflow:hidden}.sqbar span{display:block;height:100%;background:var(--cc)}
+.sql{display:grid;gap:6px}
+.sq{border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.sq.open{border:2px solid var(--ink)}
+.sq.past .sqt{color:var(--mut)}.sq.off{opacity:.55}
+.sqh{display:grid;grid-template-columns:56px 62px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:52px;padding:6px 10px;border:0;background:none;text-align:left}
+.sqn{font:700 17px/1.3 "Barlow Condensed",sans-serif;text-align:center;border-radius:8px;padding:2px 0;background:var(--cc);color:var(--ci)}
+.sqn.ev{background:#1b1714;color:var(--bib)}.sq.off .sqn{background:var(--line);color:var(--mut)}
+.sqd{font-size:14px;color:var(--mut);font-weight:600}
+.sqt{font-weight:600;line-height:1.25}
+.sqk{color:#2e9e5b;font-weight:800;font-size:18px}
+.sqb{padding:0 12px 14px;display:grid;gap:12px}
+.sqb textarea{min-height:84px}
+.sqprev{background:var(--bg);border-radius:10px;padding:10px 12px;border:1px solid var(--line)}.sqprev p{margin:4px 0 8px}
+.sqact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .cchip{min-height:40px;padding:0 14px;border-radius:99px;border:0;background:var(--cc);color:var(--ci);font-weight:700}
 .edit{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:600;font-size:15px;padding:0 12px}
 .empty{padding:18px;border:2px dashed var(--line);border-radius:12px;color:var(--mut);text-align:center}
@@ -174,6 +189,7 @@ label.add.imp{display:inline-flex;align-items:center;cursor:pointer}
  <section class="view" id="v-semaine">
   <div class="weekbar"><button class="nav2" id="wprev" aria-label="Semaine précédente">‹</button><h2 id="wtitle"></h2><button class="nav2" id="wnext" aria-label="Semaine suivante">›</button></div>
   <div class="days" id="days"></div>
+  <div class="sec" style="margin-top:22px"><div class="sechead"><h2>Séquences</h2><button class="add" data-newseq="">+ Séquence</button></div><div id="sq-list"></div></div>
   <div class="sec" style="margin-top:22px"><div class="sechead"><h2>Emploi du temps type</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="add imp" for="ics">Importer Pronote</label><button class="add" data-new="edt">+ Créneau</button></div></div><p class="note" style="margin-top:0">Dans votre espace Pronote : Emploi du temps, icône iCal, puis téléchargez le fichier .ics et ouvrez-le ici. Refaites l'import après chaque changement d'emploi du temps.</p><div id="edt-list"></div></div>
  </section>
 
@@ -288,7 +304,7 @@ dialog textarea{min-height:96px;resize:vertical}
 <dialog id="dlg" data-app><form id="frm" method="dialog"></form></dialog>
 <dialog id="bdlg" data-app aria-label="Fiche"><div class="bin" id="bin"></div><input type="file" id="dfile" accept="image/*,application/pdf" multiple hidden><div id="viewer" hidden><img alt=""><button type="button" class="edit" id="vclose">Fermer</button></div></dialog>
 
-<script id="state" type="application/json" data-app>{"demo":true,"ville":"Nantes","pluie":{},"comps":{},"dossiers":[],
+<script id="state" type="application/json" data-app>{"demo":true,"ville":"Nantes","pluie":{},"comps":{},"dossiers":[],"sequences":[{"id":"q1","classe":"3e C","apsa":"Badminton","debut":"2026-11-17","evalDate":"2027-01-12","nbEval":2,"lecons":{"2026-11-17":{"titre":"Découverte, échanges en coopération"},"2026-11-24":{"titre":"Le dégagé"},"2026-12-01":{"titre":"Le dégagé sous pression"},"2026-12-08":{"titre":"Le service court","obj":"Servir court dans la zone avant\nSe replacer au centre après chaque frappe"},"2026-12-15":{"titre":"Jouer en double"},"2026-12-22":{"off":true},"2026-12-29":{"off":true}}}],
 "bilans":[{"id":"b1","date":"2026-12-03","classe":"4e A","activite":"Acrosport","bilan":"Groupe investi, bonne entraide. Les parades restent approximatives sur les pyramides à 3.","idees":"Reprendre les parades en début de séance. Former les juges avec la fiche critères avant les passages.","comps":["S'engager dans l'effort","Respecter les règles et la sécurité","Jouer un rôle social (juge, pareur)","Progresser dans l'activité"],"niv":{"Respecter les règles et la sécurité":{"Hugo Bernard":3,"Awa Diallo":4,"Tom Lefèvre":2,"Inès Petit":3,"Nathan Roux":2}}}],
 "classes":[{"nom":"4e A","eleves":[{"nom":"Bernard","prenom":"Hugo"},{"nom":"Diallo","prenom":"Awa"},{"nom":"Lefèvre","prenom":"Tom"},{"nom":"Martin","prenom":"Léa"},{"nom":"Petit","prenom":"Inès"},{"nom":"Roux","prenom":"Nathan"}]}],
 "lieux":[{"id":"l1","nom":"Gymnase Jean-Moulin","type":"Couvert","adresse":"12 rue des Sports","notes":"Clés à l'accueil, salle B le jeudi"},{"id":"l2","nom":"Stade municipal","type":"Extérieur","adresse":"Avenue du Parc","notes":"Piste 400 m, sautoir en hauteur"},{"id":"l3","nom":"Piscine des Dervallières","type":"Couvert","adresse":"Rue Romain-Rolland","notes":"Lignes 1 à 3 réservées"},{"id":"l4","nom":"Plateau sportif du collège","type":"Extérieur","adresse":"Cour arrière","notes":"Repli possible au préau"}],
@@ -301,7 +317,7 @@ dialog textarea{min-height:96px;resize:vertical}
 {
 let S=JSON.parse(document.getElementById('state').textContent);
 try{const ls=JSON.parse(localStorage.getItem('eps-carnet')||'null');if(ls&&(ls.savedAt||0)>(S.savedAt||0))S=ls}catch(e){}
-S.classes=S.classes||[];S.bilans=S.bilans||[];S.comps=S.comps||{};S.dossiers=S.dossiers||[];
+S.classes=S.classes||[];S.bilans=S.bilans||[];S.sequences=S.sequences||[];S.comps=S.comps||{};S.dossiers=S.dossiers||[];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -355,12 +371,21 @@ const same=(a,b)=>norm(a)===norm(b);
 const bApsa=b=>b.apsa||b.activite||'';
 function nextOcc(cl,apsa,after){if(!apsa)return null;for(let i=1;i<=120;i++){const ds=iso(add(pd(after),i));if(slotsOn(ds).some(e=>e.classe===cl&&same(e.activite,apsa)))return ds}return null}
 function objFor(ds,cl,apsa){const pb=S.bilans.filter(b=>b.classe===cl&&b.date<ds&&b.idees&&b.idees.trim()&&same(bApsa(b),apsa)).sort((a,b)=>b.date.localeCompare(a.date))[0];return pb&&nextOcc(cl,apsa,pb.date)===ds?pb:null}
+const hasSlot=(ds,cl,apsa)=>slotsOn(ds).some(e=>e.classe===cl&&same(e.activite,apsa));
+function seqLessons(q){const out=[];if(!q||!q.debut||!q.evalDate||!q.apsa)return out;let nev=0,nl=0,ne=0;const d0=pd(q.debut),max=+q.nbEval||1;
+ for(let i=0;i<500&&nev<max;i++){const ds=iso(add(d0,i));if(!hasSlot(ds,q.classe,q.apsa))continue;const L=(q.lecons||{})[ds]||{};
+  if(L.off){out.push({ds,off:true,L});continue}
+  const ev=L.ev!=null?!!L.ev:ds>=q.evalDate;if(ds>=q.evalDate)nev++;out.push({ds,ev,L,num:ev?++ne:++nl})}
+ return out}
+const lLab=(l,nE,short)=>l.off?'—':l.ev?(short?(nE>1?'É'+l.num:'Éval'):(nE>1?'Évaluation '+l.num:'Évaluation')):(short?'L':'Leçon ')+l.num;
+function findSeqL(ds,cl,apsa){for(const q of S.sequences){if(q.classe!==cl||!same(q.apsa,apsa)||ds<q.debut)continue;const ls=seqLessons(q),l=ls.find(x=>x.ds===ds);
+  if(l&&!l.off){const act=ls.filter(x=>!x.off),nE=act.filter(x=>x.ev).length;return{q,l,lab:lLab(l,nE),short:lLab(l,nE,true),tot:act.length}}}return null}
 const findBil=(ds,cl,apsa)=>S.bilans.find(b=>b.date===ds&&b.classe===cl&&(!apsa||!b.apsa||same(b.apsa,apsa)));
 // prochains événements datés d'un jour
 function slotsOn(ds){const wd=pd(ds).getDay();return S.edt.filter(e=>+e.jour===wd).sort((a,b)=>a.debut.localeCompare(b.debut))}
 function dispOn(ds,cl){return S.dispenses.filter(d=>d.classe===cl&&d.debut<=ds&&d.retour>ds)}
 function coursRow(e,ds,showDate){const se=S.seances.find(s=>s.date===ds&&s.classe===e.classe);const ev=S.evals.find(v=>v.date===ds&&v.classe===e.classe);const dp=dispOn(ds,e.classe);const ext=isExt(se?.lieu||e.lieu),w=wxSlot(ds,e.debut,e.fin||e.debut),rain=ext&&(S.pluie[ds]||isWet(w));
- return `<div class="row"><div class="t">${esc(e.debut)}<small>${esc(e.fin)}</small></div><div><h3><span class="ccl" style="${cst(e.classe)}">${esc(e.classe)}</span> · ${esc(se?se.titre:e.activite)}</h3><p class="mut">${esc(lname(se?.lieu||e.lieu))}${showDate?' · '+esc(fd(ds)):''}</p>${se&&se.contenu?`<p>${esc(se.contenu)}</p>`:''}<div>${ev?`<span class="tag ev">Évaluation ${esc(ev.activite)}</span>`:''}${ext?`<span class="tag ${rain?'rain':'ext'}">${esc(rain?(isWet(w)?`Pluie ${w.pp} % : prévoir un repli`:'Pluie annoncée : prévoir un repli'):'Extérieur'+(w?` · ${w.t}° · pluie ${w.pp} %`:''))}</span>`:''}${!ext&&w?`<span class="tag">${esc(w.t+'°')}</span>`:''}${dp.length?`<span class="tag disp">${dp.length} dispensé${dp.length>1?'s':''}</span>`:''}</div>${(()=>{const pb=objFor(ds,e.classe,e.activite);return pb?`<p class="idea"><b>Objectifs (bilan du ${esc(fd(pb.date,{day:'numeric',month:'short'}))}) :</b> ${esc(pb.idees)}</p>`:''})()}</div><div class="btns">${(()=>{const bl=findBil(ds,e.classe,e.activite);return `<button class="edit ${bl?'done':''}" data-bil="${esc(ds)}" data-cl="${esc(e.classe)}" data-act="${esc(se?se.titre:e.activite)}" data-apsa="${esc(e.activite)}" data-ety="${se?'seance':'edt'}" data-eid="${esc(se?se.id:e.id)}">${bl?'Bilan fait':'Bilan'}</button>`})()}<button class="edit" data-ed="${se?'seance':'edt'}" data-id="${esc(se?se.id:e.id)}">${se?'Séance':'Modifier'}</button></div></div>`}
+ return `<div class="row"><div class="t">${esc(e.debut)}<small>${esc(e.fin)}</small></div><div>${(()=>{const sq=findSeqL(ds,e.classe,e.activite);return `<h3><span class="ccl" style="${cst(e.classe)}">${esc(e.classe)}</span> · ${esc(sq&&sq.l.L.titre?sq.l.L.titre:se?se.titre:e.activite)}</h3>${sq?`<p class="small" style="margin:2px 0 0;font-weight:700">${esc(sq.lab)} sur ${sq.tot} · ${esc(e.activite)}</p>`:''}${sq&&sq.l.L.obj?`<p class="idea"><b>Objectifs prioritaires :</b> ${esc(sq.l.L.obj).replace(/\n/g,' · ')}</p>`:''}`})()}<p class="mut">${esc(lname(se?.lieu||e.lieu))}${showDate?' · '+esc(fd(ds)):''}</p>${se&&se.contenu?`<p>${esc(se.contenu)}</p>`:''}<div>${ev?`<span class="tag ev">Évaluation ${esc(ev.activite)}</span>`:''}${ext?`<span class="tag ${rain?'rain':'ext'}">${esc(rain?(isWet(w)?`Pluie ${w.pp} % : prévoir un repli`:'Pluie annoncée : prévoir un repli'):'Extérieur'+(w?` · ${w.t}° · pluie ${w.pp} %`:''))}</span>`:''}${!ext&&w?`<span class="tag">${esc(w.t+'°')}</span>`:''}${dp.length?`<span class="tag disp">${dp.length} dispensé${dp.length>1?'s':''}</span>`:''}</div>${(()=>{const pb=objFor(ds,e.classe,e.activite);return pb?`<p class="idea"><b>Objectifs (bilan du ${esc(fd(pb.date,{day:'numeric',month:'short'}))}) :</b> ${esc(pb.idees)}</p>`:''})()}</div><div class="btns">${(()=>{const sq=findSeqL(ds,e.classe,e.activite);return sq?`<button class="edit done" data-seq="${esc(sq.q.id)}" data-bil="${esc(ds)}">Séquence</button>`:''})()}${(()=>{const bl=findBil(ds,e.classe,e.activite);return `<button class="edit ${bl?'done':''}" data-bil="${esc(ds)}" data-cl="${esc(e.classe)}" data-act="${esc(se?se.titre:e.activite)}" data-apsa="${esc(e.activite)}" data-ety="${se?'seance':'edt'}" data-eid="${esc(se?se.id:e.id)}">${bl?'Bilan fait':'Bilan'}</button>`})()}<button class="edit" data-ed="${se?'seance':'edt'}" data-id="${esc(se?se.id:e.id)}">${se?'Séance':'Modifier'}</button></div></div>`}
 function renderHero(){$('hdate').textContent=today.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
  const now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes());let nx=null;
  for(let i=0;i<14&&!nx;i++){const ds=iso(add(today,i));const s=slotsOn(ds).find(e=>i>0||e.fin>hm);if(s)nx={e:s,ds,i}}
@@ -390,9 +415,9 @@ function weekGrid(mon,idx){
  const cols=idx.map(i=>{const ds=iso(add(mon,i)),it=[],allday=[];
   slotsOn(ds).forEach(e=>{const se=S.seances.find(s=>s.date===ds&&s.classe===e.classe),ev=S.evals.find(v=>v.date===ds&&v.classe===e.classe),lid=se?.lieu||e.lieu,ext=isExt(lid),w=wxSlot(ds,e.debut,e.fin||e.debut),rain=ext&&(S.pluie[ds]||isWet(w)),dp=dispOn(ds,e.classe).length;
    const s=tm(e.debut),f=tm(e.fin);if(isNaN(s))return;
-   const ob=objFor(ds,e.classe,e.activite),bl=findBil(ds,e.classe,e.activite);
-   it.push({s,e:isNaN(f)||f<=s?s+1:f,c:'wb',st:cst(e.classe),da:`data-bil="${esc(ds)}" data-cl="${esc(e.classe)}" data-act="${esc(se?se.titre:e.activite)}" data-apsa="${esc(e.activite)}" data-ety="${se?'seance':'edt'}" data-eid="${esc(se?se.id:e.id)}"`,
-    h:`<b>${esc(e.classe)}</b><span class="act">${esc(se?se.titre:e.activite)}</span>${ob?`<small class="obj">Objectif : ${esc(ob.idees)}</small>`:''}<small>${esc(e.debut)}${e.fin?'–'+esc(e.fin):''}</small><small class="loc">${esc(lname(lid))}</small>${bl?'<i class="ok">Bilan fait</i>':''}${ev?'<i class="ev">Éval</i>':''}${rain?'<i class="rain">Pluie</i>':ext?'<i>Ext.</i>':''}${dp?`<i>${dp} disp.</i>`:''}`})});
+   const ob=objFor(ds,e.classe,e.activite),bl=findBil(ds,e.classe,e.activite),sq=findSeqL(ds,e.classe,e.activite);
+   it.push({s,e:isNaN(f)||f<=s?s+1:f,c:'wb',st:cst(e.classe),da:`data-bil="${esc(ds)}" data-cl="${esc(e.classe)}" data-act="${esc(se?se.titre:e.activite)}" data-apsa="${esc(e.activite)}" data-ety="${se?'seance':'edt'}" data-eid="${esc(se?se.id:e.id)}"${sq?` data-seq="${esc(sq.q.id)}"`:''}`,
+    h:`<b>${esc(e.classe)}</b><span class="act">${sq?esc(sq.short+'/'+sq.tot+' · '+(sq.l.L.titre||e.activite)):esc(se?se.titre:e.activite)}</span>${ob?`<small class="obj">Objectif : ${esc(ob.idees)}</small>`:''}<small>${esc(e.debut)}${e.fin?'–'+esc(e.fin):''}</small><small class="loc">${esc(lname(lid))}</small>${bl?'<i class="ok">Bilan fait</i>':''}${ev||(sq&&sq.l.ev)?'<i class="ev">Éval</i>':''}${rain?'<i class="rain">Pluie</i>':ext?'<i>Ext.</i>':''}${dp?`<i>${dp} disp.</i>`:''}`})});
   S.reunions.filter(r=>r.date===ds).forEach(r=>{const s=tm(r.heure);if(isNaN(s)){allday.push(r);return}
    it.push({s,e:s+1,c:'wb reu',st:'',da:`data-ed="reunion" data-id="${esc(r.id)}"`,h:`<b>${esc(r.titre)}</b><small>${esc(r.heure)}${r.lieu?' · '+esc(r.lieu):''}</small>`})});
   return{ds,it:lay(it),allday}});
@@ -402,12 +427,15 @@ function weekGrid(mon,idx){
    return `<div class="wgh ${c.ds===T?'today':''}">${esc(fd(c.ds,{weekday:'short'}).replace('.',''))}<b>${esc(fd(c.ds,{day:'numeric'}))}</b>${d?`<small class="${wet?'rain':''}">${esc(Math.round(d.max)+'° · '+d.pp+' %')}</small>`:S.pluie[c.ds]?'<small class="rain">Pluie</small>':''}${c.allday.map(r=>`<button class="ad" data-ed="reunion" data-id="${esc(r.id)}">${esc(r.titre)}</button>`).join('')}</div>`}).join('')}
   <div class="wax">${hrs.join('')}</div>${cols.map(c=>`<div class="wcol ${c.ds===T?'today':''}">${c.it.map(x=>`<button class="${x.c}${x.n>1?' nar':''}" ${x.da} style="${x.st};top:calc(${x.s-h0}*var(--ph) + 1px);height:calc(${x.e-x.s}*var(--ph) - 2px);left:calc(${x.l}*100%/${x.n} + 2px);width:calc(100%/${x.n} - 4px)">${x.h}</button>`).join('')}</div>`).join('')}</div>
   <div class="wleg"><b>Couleurs des classes :</b>${allCl().map(c=>`<button class="cchip" data-col="${esc(c)}" style="${cst(c)}">${esc(c)}</button>`).join('')}</div>
-  <p class="note">Touchez un cours pour rédiger son bilan et fixer les objectifs de la séance suivante. Touchez une classe ci-dessus pour changer sa couleur. Les événements sont en noir.</p>`}
+  <p class="note">Touchez un cours pour ouvrir sa séquence (ou son bilan s'il n'en a pas) et fixer les objectifs de la séance suivante. Touchez une classe ci-dessus pour changer sa couleur. Les événements sont en noir.</p>`}
 function renderSemaine(){const mon=add(today,(today.getDay()===0?1:today.getDay()===6?2:1-today.getDay())+wk*7);
  {const t=new Date(Date.UTC(mon.getFullYear(),mon.getMonth(),mon.getDate()));t.setUTCDate(t.getUTCDate()+3);const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));const n=1+Math.floor((t-y0)/6048e5),pair=n%2===0;
   $('wtitle').innerHTML=esc('Semaine du '+mon.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))+`<br><span class="wpar ${pair?'p':''}">Semaine ${n} · ${pair?'paire':'impaire'}</span>`}
  const idx=S.edt.some(e=>+e.jour===6)||S.reunions.some(r=>r.date===iso(add(mon,5)))?[0,1,2,3,4,5]:[0,1,2,3,4];
  $('days').innerHTML=weekGrid(mon,idx);
+{const qs=[...S.sequences].sort((a,b)=>a.debut.localeCompare(b.debut));
+  $('sq-list').innerHTML=qs.length?qs.map(q=>{const act=seqLessons(q).filter(l=>!l.off),nE=act.filter(l=>l.ev).length,done=act.filter(l=>l.ds<T).length,ev1=act.find(l=>l.ev),fin=act.length&&act[act.length-1].ds<T;
+   return `<div class="row" style="${fin?'opacity:.6':''}"><div class="t">${done}<small>sur ${act.length}</small></div><div><h3><span class="ccl" style="${cst(q.classe)}">${esc(q.classe)}</span> · ${esc(q.apsa)}</h3><p class="mut">${fin?'Terminée':'Du '+esc(fd(q.debut,{day:'numeric',month:'short'}))+(ev1?' · évaluation le '+esc(fd(ev1.ds,{day:'numeric',month:'short'})):'')} · ${act.length-nE} leçons + ${nE} éval.</p><div class="sqbar" style="${cst(q.classe)};margin-top:6px"><span style="width:${act.length?Math.round(done/act.length*100):0}%"></span></div></div><button class="edit" data-seq="${esc(q.id)}">Ouvrir</button></div>`}).join(''):'<div class="empty">Créez une séquence pour chaque classe et activité : leçon 1, date d\'évaluation, et l\'échéancier se construit tout seul.</div>'}
  const ed=[...S.edt].sort((a,b)=>(a.jour+a.debut).localeCompare(b.jour+b.debut));
  $('edt-list').innerHTML=ed.length?ed.map(e=>`<div class="row"><div class="t">${esc(e.debut)}<small>${esc(DAYS[e.jour]||'')}</small></div><div><h3><span class="ccl" style="${cst(e.classe)}">${esc(e.classe)}</span> · ${esc(e.activite)}</h3><p class="mut">${esc(e.debut)}–${esc(e.fin)} · ${esc(lname(e.lieu))}</p></div><button class="edit" data-ed="edt" data-id="${esc(e.id)}">Modifier</button></div>`).join(''):'<div class="empty">Ajoutez vos créneaux hebdomadaires.</div>'}
 let af='tout';
@@ -466,10 +494,10 @@ for(const k in S.comps)S.comps[k]=(S.comps[k]||[]).filter(c=>!OLDC.has(c));
 const eleves=cl=>(S.classes.find(c=>c.nom===cl)?.eleves||[]).map(e=>(e.prenom+' '+e.nom).trim());
 const micSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 let B=null,bc=0,DICT=null,dictTa=null;
-function openBilan(ds,cl,act,id,apsa,ety,eid){const ex=id?S.bilans.find(b=>b.id===id):findBil(ds,cl,apsa);
+function openBilan(ds,cl,act,id,apsa,ety,eid,back){const ex=id?S.bilans.find(b=>b.id===id):findBil(ds,cl,apsa);
  B=ex?JSON.parse(JSON.stringify(ex)):{date:ds,classe:cl,activite:act||'',apsa:apsa||act||'',bilan:'',idees:'',comps:[...(S.comps[cl]||[])],niv:{},files:[]};B._ex=ex?ex.id:null;B.files=B.files||[];B._new=[];B._del=[];bMsg='';
  B.comps=B.comps.filter(c=>!OLDC.has(c)||(B.niv[c]&&Object.keys(B.niv[c]).length));
- if(!B.apsa&&apsa)B.apsa=apsa;B._ety=ety||'';B._eid=eid||'';bc=0;drawBilan();$('bdlg').showModal();
+ if(!B.apsa&&apsa)B.apsa=apsa;B._ety=ety||'';B._eid=eid||'';B._back=back||'';bc=0;drawBilan();if(!$('bdlg').open)$('bdlg').showModal();$('bdlg').scrollTop=0;
  (async()=>{let n=0;for(const f of B.files){if(!URLS[f.id]){try{const b=await fget(f.id);if(b){URLS[f.id]=URL.createObjectURL(b);n++}}catch(e){}}}if(n&&$('bdlg').open&&$('b-bilan'))bRedraw()})()}
 let bMsg='';
 function bKeep(){const a=$('b-bilan'),b=$('b-idees');if(a)B.bilan=a.value;if(b)B.idees=b.value}
@@ -480,11 +508,73 @@ function bFiles(){const fs=B.files||[],safe=u=>/^blob:/.test(u)?u:'#';
   <input type="file" id="b-cam" accept="image/*" capture="environment" hidden><input type="file" id="b-file" accept="image/*,application/pdf" multiple hidden>`:'<p class="small" style="margin:0">Le stockage de fichiers n\'est pas disponible dans ce navigateur.</p>'}
   ${bMsg?`<p class="small" style="margin:0;font-weight:600">${esc(bMsg)}</p>`:''}
   ${fs.length?`<div class="files">${fs.map(f=>`<div class="fc">${/^image\//.test(f.ct)?`<button type="button" class="th" data-bview="${esc(f.id)}" aria-label="Agrandir"><img src="${esc(safe(URLS[f.id]||''))}" alt="${esc(f.nom)}"></button>`:`<a class="th pdf" href="${esc(safe(URLS[f.id]||''))}" download="${esc(f.nom)}.pdf">PDF</a>`}<div class="fm"><b>${esc(f.nom)}</b></div><div class="fa"><button type="button" class="edit" data-bfdel="${esc(f.id)}">Retirer</button></div></div>`).join('')}</div>`:''}</div>`}
+// échéancier de séquence
+let QID=null,QX=null;
+function openSeq(id,focus){QID=id;const q=S.sequences.find(x=>x.id===id);if(!q)return;
+ const act=seqLessons(q).filter(l=>!l.off);QX=focus&&act.some(l=>l.ds===focus)?focus:((act.find(l=>l.ds>=T)||act[act.length-1]||{}).ds||null);
+ drawSeq();if(!$('bdlg').open)$('bdlg').showModal();
+ setTimeout(()=>{const el=document.querySelector('#bin .sq.open');if(el)el.scrollIntoView({block:'start'})},60)}
+function sqRedraw(){const y=$('bdlg').scrollTop;drawSeq();$('bdlg').scrollTop=y}
+function drawSeq(){const q=S.sequences.find(x=>x.id===QID);if(!q){$('bdlg').close();return}
+ const ls=seqLessons(q),act=ls.filter(l=>!l.off),nE=act.filter(l=>l.ev).length,nL=act.length-nE,done=act.filter(l=>l.ds<T).length;
+ const nx=act.find(l=>l.ds>=T),ev1=act.find(l=>l.ev),df=x=>fd(x,{day:'numeric',month:'long'});
+ const row=(l,i)=>{const bl=findBil(l.ds,q.classe,q.apsa),open=l.ds===QX;
+  const head=`<button type="button" class="sqh" data-lx="${l.ds}" aria-expanded="${open}"><span class="sqn ${l.ev?'ev':''}">${esc(lLab(l,nE,true))}</span><span class="sqd">${esc(l.ds===T?'Auj.':fd(l.ds,{day:'numeric',month:'short'}))}</span><span class="sqt">${l.off?'Pas de cours':esc(l.L.titre||(l.ev?'Évaluation':'Titre à définir'))}</span>${bl?'<span class="sqk" title="Bilan fait">✓</span>':'<span></span>'}</button>`;
+  if(!open)return `<div class="sq ${l.off?'off':''} ${l.ds<T?'past':''}">${head}</div>`;
+  if(l.off)return `<div class="sq open off">${head}<div class="sqb"><p style="margin:0">Pas de cours ce jour (vacances, sortie…). Cette date n'est pas comptée dans la séquence.</p><div class="sqact"><button type="button" class="edit" data-loff="${l.ds}">Rétablir ce cours</button></div></div></div>`;
+  const prev=ls.slice(0,i).reverse().find(x=>!x.off),pb=prev?findBil(prev.ds,q.classe,q.apsa):null,ob=objFor(l.ds,q.classe,q.apsa);
+  return `<div class="sq open ${l.ds<T?'past':''}">${head}<div class="sqb">
+   <p class="small mut" style="margin:0">${esc(lLab(l,nE))} · ${esc(fd(l.ds,{weekday:'long',day:'numeric',month:'long'}))}</p>
+   <label>Titre de la leçon<input data-lt="${l.ds}" value="${esc(l.L.titre||'')}" placeholder="${l.ev?'ex. Match au meilleur des 3 sets':'ex. Le service court'}"></label>
+   <label>Objectifs prioritaires<textarea data-lo="${l.ds}" placeholder="Un objectif par ligne">${esc(l.L.obj||'')}</textarea></label>
+   ${ob?`<p class="idea" style="margin:0"><b>Objectifs fixés au bilan précédent :</b> ${esc(ob.idees)}</p>`:''}
+   ${prev?`<div class="sqprev"><b>Bilan de la ${esc(lLab(prev,nE).toLowerCase())} (${esc(df(prev.ds))})</b>${pb?`<p>${esc(pb.bilan||'Pas de texte de bilan.')}</p><button type="button" class="edit" data-sbil="${prev.ds}">Ouvrir ce bilan</button>`:'<p class="mut" style="margin:4px 0 0">Pas encore de bilan pour cette leçon.</p>'}</div>`:''}
+   <div class="sqact"><button type="button" class="add" data-sbil="${l.ds}">${bl?'Voir le bilan':'Faire le bilan'}</button><label class="chk"><input type="checkbox" data-lev="${l.ds}" ${l.ev?'checked':''}> Leçon d'évaluation</label><button type="button" class="ghost" data-loff="${l.ds}">Pas de cours ce jour</button></div>
+  </div></div>`};
+ $('bin').innerHTML=`<div style="${cst(q.classe)}"><h2><span class="ccl">${esc(q.classe)}</span> · ${esc(q.apsa)}</h2>
+  <p class="mut" style="margin:4px 0 0">${nL} leçon${nL>1?'s':''} + ${nE} d'évaluation${ev1?' · évaluation à partir du '+esc(df(ev1.ds)):''}</p>
+  <div class="sqbar" aria-hidden="true"><span style="width:${act.length?Math.round(done/act.length*100):0}%"></span></div>
+  <p class="small" style="margin:6px 0 0;font-weight:600">${done} sur ${act.length} faite${done>1?'s':''}${nx?' · prochaine : '+esc(lLab(nx,nE).toLowerCase())+', '+esc(fd(nx.ds,{weekday:'long',day:'numeric',month:'long'})):act.length?' · séquence terminée':''}</p></div>
+  <div class="sql" style="${cst(q.classe)}">${ls.length?ls.map(row).join(''):`<div class="empty">Aucun cours de ${esc(q.classe)} en ${esc(q.apsa)} trouvé à partir du ${esc(df(q.debut))} dans l'emploi du temps type.</div>`}</div>
+  <div class="dbtn"><button type="button" class="ghost" id="sq-edit">Modifier la séquence</button><button type="button" class="add" id="sq-close">Fermer</button></div>`;
+ const L=ds=>{q.lecons=q.lecons||{};return q.lecons[ds]=q.lecons[ds]||{}};
+ $('bin').onchange=e=>{const t=e.target;if(t.dataset.lt){L(t.dataset.lt).titre=t.value.trim();save();const h=t.closest('.sq').querySelector('.sqt');if(h)h.textContent=t.value.trim()||'Titre à définir'}else if(t.dataset.lo){L(t.dataset.lo).obj=t.value.trim();save()}else if(t.dataset.lev){L(t.dataset.lev).ev=t.checked;save();sqRedraw()}};
+ $('bin').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.lx){QX=QX===b.dataset.lx?null:b.dataset.lx;sqRedraw()}
+  else if(b.dataset.loff){const x=L(b.dataset.loff);x.off=!x.off;save();sqRedraw()}
+  else if(b.dataset.sbil){const ds=b.dataset.sbil,sl=slotsOn(ds).find(e=>e.classe===q.classe&&same(e.activite,q.apsa)),se=S.seances.find(x=>x.date===ds&&x.classe===q.classe);
+   openBilan(ds,q.classe,se?se.titre:(((q.lecons||{})[ds]||{}).titre||q.apsa),null,q.apsa,se?'seance':'edt',se?se.id:(sl?sl.id:''),q.id)}
+  else if(b.id==='sq-edit')openSeqForm(q.id);
+  else if(b.id==='sq-close')$('bdlg').close()}}
+function openSeqForm(id,pre){const q=id?S.sequences.find(x=>x.id===id):null;const v=q||{classe:allCl()[0]||'',apsa:'',debut:T,evalDate:'',nbEval:1,...(pre||{})};
+ const acts=[...new Set(S.edt.map(e=>e.activite).filter(Boolean))];
+ $('bin').innerHTML=`<div><h2>${q?'Modifier la séquence':'Nouvelle séquence'}</h2><p class="mut" style="margin:4px 0 0">Les leçons sont placées automatiquement sur les cours de la classe dans cette activité, d'après l'emploi du temps type.</p></div>
+ <form id="sqf" style="display:grid;gap:12px;padding:0">
+  <label>Classe<select name="classe">${allCl().map(c=>`<option ${c===v.classe?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
+  <label>Activité<input name="apsa" required list="dl-act" autocomplete="off" value="${esc(v.apsa)}" placeholder="ex. Badminton"></label><datalist id="dl-act">${acts.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
+  <label>Date de la leçon 1<input type="date" name="debut" required value="${esc(v.debut)}"></label>
+  <label>Date de la 1re leçon d'évaluation<input type="date" name="evalDate" required value="${esc(v.evalDate)}"></label>
+  <label>Nombre de leçons d'évaluation<select name="nbEval">${[1,2,3].map(n=>`<option ${+v.nbEval===n?'selected':''}>${n}</option>`).join('')}</select></label>
+  <p class="small" id="sq-prev" style="margin:0;font-weight:600"></p>
+  <div class="dbtn">${q?'<button type="button" class="del" id="sq-del">Supprimer</button>':'<span></span>'}<span style="display:flex;gap:8px"><button type="button" class="ghost" id="sq-cancel">Annuler</button><button class="add" type="submit">Enregistrer</button></span></div>
+ </form>`;
+ const get=()=>{const o=Object.fromEntries(new FormData($('sqf')));o.apsa=(o.apsa||'').trim();o.nbEval=+o.nbEval||1;return o};
+ const prev=()=>{const o=get(),m=$('sq-prev');if(!o.apsa||!o.debut||!o.evalDate){m.textContent='';return}
+  if(o.evalDate<o.debut){m.textContent='La date d\'évaluation doit être après la leçon 1.';return}
+  const ls=seqLessons({...o,lecons:q?q.lecons:{}}).filter(l=>!l.off),nE=ls.filter(l=>l.ev).length;
+  m.textContent=ls.length?`${ls.length-nE} leçon${ls.length-nE>1?'s':''} + ${nE} d'évaluation, du ${fd(ls[0].ds,{day:'numeric',month:'long'})} au ${fd(ls[ls.length-1].ds,{day:'numeric',month:'long'})}.${nE<o.nbEval?' Attention : il manque des cours après la date d\'évaluation dans l\'emploi du temps.':''} Vous pourrez marquer les vacances comme « Pas de cours ».`:`Aucun cours de ${o.classe} en ${o.apsa} à partir de cette date dans l'emploi du temps type : vérifiez le nom de l'activité.`};
+ $('sqf').oninput=prev;$('sqf').onchange=prev;prev();
+ $('sqf').onsubmit=e=>{e.preventDefault();const o=get();if(!o.apsa||o.evalDate<o.debut)return;let nid;if(q){Object.assign(q,o);nid=q.id}else{nid='q'+Date.now().toString(36);S.sequences.push({id:nid,lecons:{},...o})}save();openSeq(nid,pre&&pre.debut)};
+ $('bin').onchange=null;
+ $('bin').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='sq-cancel'){if(q)openSeq(q.id);else $('bdlg').close()}
+  else if(b.id==='sq-del'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer : supprimer la séquence';return}S.sequences=S.sequences.filter(x=>x!==q);save();$('bdlg').close()}};
+ if(!$('bdlg').open)$('bdlg').showModal()}
 function micBtn(t){return DICT?`<button type="button" class="mic" data-mic="${t}">${micSvg}<span>Dicter</span></button>`:''}
 function drawBilan(){const el=eleves(B.classe),c=B.comps[bc];const n=c?(B.niv[c]||{}):{};
  const cnt=[0,0,0,0,0];el.forEach(x=>cnt[n[x]||0]++);
  const rec=B.apsa?objFor(B.date,B.classe,B.apsa):null,nx=B.apsa?nextOcc(B.classe,B.apsa,B.date):null;
- $('bin').innerHTML=`<div><h2>Bilan · <span class="ccl" style="${cst(B.classe)}">${esc(B.classe)}</span></h2><p class="mut" style="margin:4px 0 0">${esc(fd(B.date,{weekday:'long',day:'numeric',month:'long'}))}${B.activite?' · '+esc(B.activite):''}${B.apsa&&!same(B.apsa,B.activite)?' ('+esc(B.apsa)+')':''}</p>${B._ety?`<p style="margin:8px 0 0"><button type="button" class="edit" id="b-edit">${B._ety==='seance'?'Modifier la séance':'Modifier le créneau'}</button></p>`:''}</div>
+ $('bin').innerHTML=`<div><h2>Bilan · <span class="ccl" style="${cst(B.classe)}">${esc(B.classe)}</span></h2><p class="mut" style="margin:4px 0 0">${esc(fd(B.date,{weekday:'long',day:'numeric',month:'long'}))}${B.activite?' · '+esc(B.activite):''}${B.apsa&&!same(B.apsa,B.activite)?' ('+esc(B.apsa)+')':''}</p>${(()=>{const sq=B.apsa?findSeqL(B.date,B.classe,B.apsa):null;return `<p style="margin:8px 0 0;display:flex;gap:8px;flex-wrap:wrap">${B._back?'<button type="button" class="edit" id="b-back">‹ Retour à la séquence</button>':sq?`<button type="button" class="edit done" id="b-seq" data-q="${esc(sq.q.id)}">${esc(sq.lab)} · voir la séquence</button>`:B.apsa?'<button type="button" class="edit" id="b-newseq">Créer une séquence</button>':''}${B._ety?`<button type="button" class="edit" id="b-edit">${B._ety==='seance'?'Modifier la séance':'Modifier le créneau'}</button>`:''}</p>`})()}</div>
  ${rec?`<p class="idea" style="margin:0"><b>Objectifs fixés au bilan du ${esc(fd(rec.date,{day:'numeric',month:'long'}))} :</b> ${esc(rec.idees)}</p>`:''}
  <div><div class="tah"><h3>Bilan de classe</h3>${micBtn('bilan')}</div><textarea id="b-bilan" placeholder="Climat, engagement, ce qui a fonctionné ou non…">${esc(B.bilan)}</textarea><p class="partial" data-p="bilan"></p></div>
  <div><h3>Suivi des compétences</h3><div class="chips">${B.comps.map((x,i)=>`<button type="button" class="chip ${i===bc?'on':''}" data-bc="${i}">${esc(x)}</button>`).join('')}</div>
@@ -509,10 +599,14 @@ function drawBilan(){const el=eleves(B.classe),c=B.comps[bc];const n=c?(B.niv[c]
   else if(b.dataset.mic)toggleMic(b);
   else if(b.dataset.bview){const v=$('viewer');v.querySelector('img').src=URLS[b.dataset.bview]||'';v.hidden=false}
   else if(b.dataset.bfdel){const id=b.dataset.bfdel;B.files=B.files.filter(f=>f.id!==id);if(B._new.includes(id)){B._new=B._new.filter(x=>x!==id);ASSETS&&ASSETS.delete(id).catch(()=>{})}else B._del.push(id);bRedraw()}
-  else if(b.id==='b-can'){stopMic();for(const id of B._new){ASSETS&&ASSETS.delete(id).catch(()=>{})}$('bdlg').close()}
+  else if(b.id==='b-can'){stopMic();for(const id of B._new){ASSETS&&ASSETS.delete(id).catch(()=>{})}bDone()}
+  else if(b.id==='b-back'){stopMic();for(const id of B._new){ASSETS&&ASSETS.delete(id).catch(()=>{})}bDone()}
+  else if(b.id==='b-seq'){stopMic();for(const id of B._new){ASSETS&&ASSETS.delete(id).catch(()=>{})}openSeq(b.dataset.q,B.date)}
+  else if(b.id==='b-newseq'){stopMic();for(const id of B._new){ASSETS&&ASSETS.delete(id).catch(()=>{})}openSeqForm(null,{classe:B.classe,apsa:B.apsa,debut:B.date})}
   else if(b.id==='b-edit'){stopMic();$('bdlg').close();openForm(B._ety,B._eid)}
-  else if(b.id==='b-del'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer la suppression';return}stopMic();for(const f of B.files.concat(B._del.map(id=>({id})))){ASSETS&&ASSETS.delete(f.id).catch(()=>{})}S.bilans=S.bilans.filter(x=>x.id!==B._ex);$('bdlg').close();save()}
-  else if(b.id==='b-ok'){stopMic();keep();const o={...B};const id=o._ex||'b'+Date.now().toString(36);for(const fid of B._del){ASSETS&&ASSETS.delete(fid).catch(()=>{})}delete o._ex;delete o._ety;delete o._eid;delete o._new;delete o._del;o.id=id;S.bilans=S.bilans.filter(x=>x.id!==id);S.bilans.push(o);S.comps[o.classe]=[...o.comps];$('bdlg').close();save()}}}
+  else if(b.id==='b-del'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer la suppression';return}stopMic();for(const f of B.files.concat(B._del.map(id=>({id})))){ASSETS&&ASSETS.delete(f.id).catch(()=>{})}S.bilans=S.bilans.filter(x=>x.id!==B._ex);save();bDone()}
+  else if(b.id==='b-ok'){stopMic();keep();const o={...B};const id=o._ex||'b'+Date.now().toString(36);for(const fid of B._del){ASSETS&&ASSETS.delete(fid).catch(()=>{})}delete o._ex;delete o._ety;delete o._eid;delete o._new;delete o._del;delete o._back;o.id=id;S.bilans=S.bilans.filter(x=>x.id!==id);S.bilans.push(o);S.comps[o.classe]=[...o.comps];save();bDone()}}}
+function bDone(){const bk=B&&B._back,ds=B&&B.date;if(bk&&S.sequences.some(x=>x.id===bk))openSeq(bk,ds);else $('bdlg').close()}
 function toggleMic(b){if(!DICT)return;if(dictTa===b.dataset.mic){DICT.stop().catch(()=>{});return}
  if(dictTa)DICT.stop().catch(()=>{});dictTa=b.dataset.mic;DICT.start().catch(err=>{dictTa=null;drawMic();if(err&&err.code==='not_granted'){DICT=null;const y=$('bdlg').scrollTop;B.bilan=$('b-bilan').value;B.idees=$('b-idees').value;drawBilan();$('bdlg').scrollTop=y}});drawMic()}
 function stopMic(){if(DICT&&dictTa){DICT.stop().catch(()=>{});dictTa=null}}
@@ -629,6 +723,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.loc!==undefined)openLoc();
  else if(b.dataset.new)openForm(b.dataset.new);
  else if(b.dataset.ed)openForm(b.dataset.ed,b.dataset.id);
+ else if(b.dataset.seq)openSeq(b.dataset.seq,b.dataset.bil);
+ else if(b.dataset.newseq!==undefined)openSeqForm(null);
  else if(b.dataset.bil)openBilan(b.dataset.bil,b.dataset.cl,b.dataset.act,b.dataset.bid,b.dataset.apsa,b.dataset.ety,b.dataset.eid);
  else if(b.dataset.col)openColor(b.dataset.col);
  else if(b.dataset.suivi)openSuivi(b.dataset.suivi);
