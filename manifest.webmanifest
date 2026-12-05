@@ -1,0 +1,18 @@
+{
+  "name": "Mon carnet EPS",
+  "short_name": "Carnet EPS",
+  "description": "Emploi du temps, séances, évaluations, dispenses, bilans et météo pour le professeur d'EPS.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "fr",
+  "background_color": "#d2492a",
+  "theme_color": "#d2492a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
