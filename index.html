@@ -461,13 +461,25 @@ function render(){ensureColors();renderHero();renderJour();renderSemaine();rende
 // bilans de séance
 const LV=['','MI','MF','MS','TBM'],LVN=['','Maîtrise insuffisante','Maîtrise fragile','Maîtrise satisfaisante','Très bonne maîtrise'];
 const ETY=['Réunion','Conseil de classe','Sortie scolaire','Compétition / UNSS','Rencontre parents-professeurs','Formation','Autre'];
-const DEFC=["S'engager dans l'effort","Respecter les règles et la sécurité","Jouer un rôle social (juge, arbitre, pareur)","Progresser dans l'activité"];
+const OLDC=new Set(["S'engager dans l'effort","Respecter les règles et la sécurité","Jouer un rôle social (juge, arbitre, pareur)","Jouer un rôle social (juge, pareur)","Progresser dans l'activité"]);
+for(const k in S.comps)S.comps[k]=(S.comps[k]||[]).filter(c=>!OLDC.has(c));
 const eleves=cl=>(S.classes.find(c=>c.nom===cl)?.eleves||[]).map(e=>(e.prenom+' '+e.nom).trim());
 const micSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 let B=null,bc=0,DICT=null,dictTa=null;
 function openBilan(ds,cl,act,id,apsa,ety,eid){const ex=id?S.bilans.find(b=>b.id===id):findBil(ds,cl,apsa);
- B=ex?JSON.parse(JSON.stringify(ex)):{date:ds,classe:cl,activite:act||'',apsa:apsa||act||'',bilan:'',idees:'',comps:[...(S.comps[cl]||DEFC)],niv:{}};B._ex=ex?ex.id:null;
- if(!B.apsa&&apsa)B.apsa=apsa;B._ety=ety||'';B._eid=eid||'';bc=0;drawBilan();$('bdlg').showModal()}
+ B=ex?JSON.parse(JSON.stringify(ex)):{date:ds,classe:cl,activite:act||'',apsa:apsa||act||'',bilan:'',idees:'',comps:[...(S.comps[cl]||[])],niv:{},files:[]};B._ex=ex?ex.id:null;B.files=B.files||[];B._new=[];B._del=[];bMsg='';
+ B.comps=B.comps.filter(c=>!OLDC.has(c)||(B.niv[c]&&Object.keys(B.niv[c]).length));
+ if(!B.apsa&&apsa)B.apsa=apsa;B._ety=ety||'';B._eid=eid||'';bc=0;drawBilan();$('bdlg').showModal();
+ (async()=>{let n=0;for(const f of B.files){if(!URLS[f.id]){try{const b=await fget(f.id);if(b){URLS[f.id]=URL.createObjectURL(b);n++}}catch(e){}}}if(n&&$('bdlg').open&&$('b-bilan'))bRedraw()})()}
+let bMsg='';
+function bKeep(){const a=$('b-bilan'),b=$('b-idees');if(a)B.bilan=a.value;if(b)B.idees=b.value}
+function bRedraw(){bKeep();const y=$('bdlg').scrollTop;drawBilan();$('bdlg').scrollTop=y}
+function bFiles(){const fs=B.files||[],safe=u=>/^blob:/.test(u)?u:'#';
+ return `<div class="upl" style="margin-top:14px"><h3 style="margin:0">Documents</h3><p class="small mut" style="margin:0">Grille d'évaluation, fiche d'observation, photo du tableau… Image ou PDF.</p>
+  ${ASSETS?`<div style="display:flex;gap:8px;flex-wrap:wrap"><label class="add imp" for="b-cam">Prendre une photo</label><label class="edit" for="b-file" style="display:inline-flex;align-items:center;cursor:pointer">Importer une photo ou un PDF</label></div>
+  <input type="file" id="b-cam" accept="image/*" capture="environment" hidden><input type="file" id="b-file" accept="image/*,application/pdf" multiple hidden>`:'<p class="small" style="margin:0">Le stockage de fichiers n\'est pas disponible dans ce navigateur.</p>'}
+  ${bMsg?`<p class="small" style="margin:0;font-weight:600">${esc(bMsg)}</p>`:''}
+  ${fs.length?`<div class="files">${fs.map(f=>`<div class="fc">${/^image\//.test(f.ct)?`<button type="button" class="th" data-bview="${esc(f.id)}" aria-label="Agrandir"><img src="${esc(safe(URLS[f.id]||''))}" alt="${esc(f.nom)}"></button>`:`<a class="th pdf" href="${esc(safe(URLS[f.id]||''))}" download="${esc(f.nom)}.pdf">PDF</a>`}<div class="fm"><b>${esc(f.nom)}</b></div><div class="fa"><button type="button" class="edit" data-bfdel="${esc(f.id)}">Retirer</button></div></div>`).join('')}</div>`:''}</div>`}
 function micBtn(t){return DICT?`<button type="button" class="mic" data-mic="${t}">${micSvg}<span>Dicter</span></button>`:''}
 function drawBilan(){const el=eleves(B.classe),c=B.comps[bc];const n=c?(B.niv[c]||{}):{};
  const cnt=[0,0,0,0,0];el.forEach(x=>cnt[n[x]||0]++);
@@ -476,22 +488,31 @@ function drawBilan(){const el=eleves(B.classe),c=B.comps[bc];const n=c?(B.niv[c]
  ${rec?`<p class="idea" style="margin:0"><b>Objectifs fixés au bilan du ${esc(fd(rec.date,{day:'numeric',month:'long'}))} :</b> ${esc(rec.idees)}</p>`:''}
  <div><div class="tah"><h3>Bilan de classe</h3>${micBtn('bilan')}</div><textarea id="b-bilan" placeholder="Climat, engagement, ce qui a fonctionné ou non…">${esc(B.bilan)}</textarea><p class="partial" data-p="bilan"></p></div>
  <div><h3>Suivi des compétences</h3><div class="chips">${B.comps.map((x,i)=>`<button type="button" class="chip ${i===bc?'on':''}" data-bc="${i}">${esc(x)}</button>`).join('')}</div>
-  <div class="compadd"><input id="b-newc" placeholder="Ajouter une compétence ou un attendu"><button type="button" class="edit" id="b-addc">Ajouter</button></div>
+  <div class="compadd"><input id="b-newc" placeholder="Ajouter une compétence ou un attendu" enterkeyhint="done"><button type="button" class="edit" id="b-addc">Ajouter</button></div>
+  ${B.comps.length?'':'<p class="small mut" style="margin:8px 0 0">Ajoutez une compétence ou un attendu pour évaluer chaque élève (MI, MF, MS, TBM).</p>'}
   ${c?`${el.length?`<div class="bar" aria-hidden="true">${[1,2,3,4].map(i=>`<span class="lvl l${i}" style="width:${cnt[i]/el.length*100}%;padding:0;min-width:0;border-radius:0"></span>`).join('')}</div><p class="small mut" style="margin:0 0 6px">${[1,2,3,4].map(i=>LV[i]+' '+cnt[i]).join(' · ')} · non évalués ${cnt[0]}</p>`+el.map(x=>`<div class="lv"><span>${esc(x)}</span><div class="seg">${[1,2,3,4].map(i=>`<button type="button" class="l${i}" aria-pressed="${n[x]===i}" title="${LVN[i]}" data-lv="${i}" data-el="${esc(x)}">${LV[i]}</button>`).join('')}</div></div>`).join(''):'<div class="empty">Importez la liste de cette classe (onglet Élèves) pour évaluer chaque élève.</div>'}
-  <p><button type="button" class="ghost" id="b-delc">Retirer « ${esc(c)} »</button></p>`:''}</div>
+  <p><button type="button" class="ghost" id="b-delc">Retirer « ${esc(c)} »</button></p>`:''}${bFiles()}</div>
  <div><div class="tah"><h3>Objectifs pour la séance suivante</h3>${micBtn('idees')}</div><p class="small mut" style="margin:0 0 6px">${nx?`Ils s'afficheront sur le prochain cours de ${esc(B.classe)} en ${esc(B.apsa)} : ${esc(fd(nx,{weekday:'long',day:'numeric',month:'long'}))}.`:B.apsa?`Ils s'afficheront sur le prochain cours de ${esc(B.classe)} en ${esc(B.apsa)} dès qu'il sera dans l'emploi du temps.`:''}</p><textarea id="b-idees" placeholder="ex. Travailler le service court, varier les trajectoires…">${esc(B.idees)}</textarea><p class="partial" data-p="idees"></p>${DICT?'':'<p class="note">Pour dicter sur téléphone, utilisez la touche micro de votre clavier.</p>'}</div>
  <div class="dbtn">${B._ex?'<button type="button" class="del" id="b-del">Supprimer</button>':'<span></span>'}<span style="display:flex;gap:8px"><button type="button" class="ghost" id="b-can">Fermer</button><button type="button" class="add" id="b-ok">Enregistrer</button></span></div>`;
- const keep=()=>{B.bilan=$('b-bilan').value;B.idees=$('b-idees').value};
+ const keep=bKeep;
+ $('b-newc').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('b-addc').click()}};
+ $('bin').onchange=async e=>{const t=e.target;if(t.id!=='b-cam'&&t.id!=='b-file')return;const fs=[...t.files];t.value='';if(!fs.length||!ASSETS)return;let ok=0,ko=0;
+  for(let i=0;i<fs.length;i++){bMsg=fs.length>1?`Ajout ${i+1} sur ${fs.length}…`:'Ajout en cours…';bRedraw();
+   try{const blob=await shrink(fs[i]);const a=await ASSETS.upload(blob);const base=fs[i].name.replace(/\.[^.]+$/,'');
+    B.files.push({id:a.id,ct:a.contentType||blob.type,size:a.sizeBytes||blob.size,nom:/^(IMG|PXL|DSC|image|photo)[-_ ]?\d/i.test(base)||!base?'Photo '+fd(B.date,{day:'numeric',month:'short'}):base,date:T});B._new.push(a.id);ok++}catch(err){ko++}}
+  bMsg=ko?`${ok} fichier(s) ajouté(s), ${ko} refusé(s) (format non accepté ou fichier trop lourd).`:'';bRedraw()};
  $('bin').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.bc){keep();bc=+b.dataset.bc;drawBilan()}
   else if(b.dataset.lv){keep();const c=B.comps[bc];B.niv[c]=B.niv[c]||{};const v=+b.dataset.lv;if(B.niv[c][b.dataset.el]===v)delete B.niv[c][b.dataset.el];else B.niv[c][b.dataset.el]=v;const y=$('bdlg').scrollTop;drawBilan();$('bdlg').scrollTop=y}
   else if(b.id==='b-addc'){keep();const v=$('b-newc').value.trim();if(v&&!B.comps.includes(v)){B.comps.push(v);bc=B.comps.length-1}drawBilan()}
   else if(b.id==='b-delc'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer : retirer cette compétence';return}keep();delete B.niv[B.comps[bc]];B.comps.splice(bc,1);bc=0;drawBilan()}
   else if(b.dataset.mic)toggleMic(b);
-  else if(b.id==='b-can'){stopMic();$('bdlg').close()}
+  else if(b.dataset.bview){const v=$('viewer');v.querySelector('img').src=URLS[b.dataset.bview]||'';v.hidden=false}
+  else if(b.dataset.bfdel){const id=b.dataset.bfdel;B.files=B.files.filter(f=>f.id!==id);if(B._new.includes(id)){B._new=B._new.filter(x=>x!==id);ASSETS&&ASSETS.delete(id).catch(()=>{})}else B._del.push(id);bRedraw()}
+  else if(b.id==='b-can'){stopMic();for(const id of B._new){ASSETS&&ASSETS.delete(id).catch(()=>{})}$('bdlg').close()}
   else if(b.id==='b-edit'){stopMic();$('bdlg').close();openForm(B._ety,B._eid)}
-  else if(b.id==='b-del'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer la suppression';return}stopMic();S.bilans=S.bilans.filter(x=>x.id!==B._ex);$('bdlg').close();save()}
-  else if(b.id==='b-ok'){stopMic();keep();const o={...B};const id=o._ex||'b'+Date.now().toString(36);delete o._ex;delete o._ety;delete o._eid;o.id=id;S.bilans=S.bilans.filter(x=>x.id!==id);S.bilans.push(o);S.comps[o.classe]=[...o.comps];$('bdlg').close();save()}}}
+  else if(b.id==='b-del'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer la suppression';return}stopMic();for(const f of B.files.concat(B._del.map(id=>({id})))){ASSETS&&ASSETS.delete(f.id).catch(()=>{})}S.bilans=S.bilans.filter(x=>x.id!==B._ex);$('bdlg').close();save()}
+  else if(b.id==='b-ok'){stopMic();keep();const o={...B};const id=o._ex||'b'+Date.now().toString(36);for(const fid of B._del){ASSETS&&ASSETS.delete(fid).catch(()=>{})}delete o._ex;delete o._ety;delete o._eid;delete o._new;delete o._del;o.id=id;S.bilans=S.bilans.filter(x=>x.id!==id);S.bilans.push(o);S.comps[o.classe]=[...o.comps];$('bdlg').close();save()}}}
 function toggleMic(b){if(!DICT)return;if(dictTa===b.dataset.mic){DICT.stop().catch(()=>{});return}
  if(dictTa)DICT.stop().catch(()=>{});dictTa=b.dataset.mic;DICT.start().catch(err=>{dictTa=null;drawMic();if(err&&err.code==='not_granted'){DICT=null;const y=$('bdlg').scrollTop;B.bilan=$('b-bilan').value;B.idees=$('b-idees').value;drawBilan();$('bdlg').scrollTop=y}});drawMic()}
 function stopMic(){if(DICT&&dictTa){DICT.stop().catch(()=>{});dictTa=null}}
@@ -658,7 +679,7 @@ $('vclose').onclick=()=>{$('viewer').hidden=true};
 const b2u=b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)});
 function bkInfo(){$('bkinfo').textContent=S.lastBackup?'Dernière sauvegarde : '+fd(S.lastBackup,{day:'numeric',month:'long',year:'numeric'})+'.':'Aucune sauvegarde pour l\'instant. Vos données ne sont que sur ce téléphone : exportez une sauvegarde régulièrement et gardez-la sur votre ordinateur ou votre Drive.'}
 $('exp').onclick=async()=>{$('setmsg').textContent='Préparation de la sauvegarde…';const files={};
- for(const d of S.dossiers)for(const f of d.files){try{const b=await fget(f.id);if(b)files[f.id]=await b2u(b)}catch(e){}}
+ for(const f of [...S.dossiers.flatMap(d=>d.files),...S.bilans.flatMap(b=>b.files||[])]){try{const b=await fget(f.id);if(b)files[f.id]=await b2u(b)}catch(e){}}
  S.lastBackup=T;S.savedAt=Date.now();try{localStorage.setItem('eps-carnet',JSON.stringify(S))}catch(e){}
  const blob=new Blob([JSON.stringify({app:'carnet-eps',version:1,date:new Date().toISOString(),state:S,files})],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`carnet-eps-sauvegarde-${T}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);
