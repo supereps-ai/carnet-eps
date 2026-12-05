@@ -17,17 +17,17 @@
    PICTURE: bandeau-piste plein écran avec la date et le prochain cours en grands chiffres de dossard.
    COLOUR+TYPE: brique de piste #d2492a dominante, bleu terrain support, jaune chasuble en accent ; Barlow Condensed + Barlow.
    LAYOUT: une colonne de téléphone, barre d'onglets en bas, listes à horaires suspendus ; deux colonnes au-delà de 900px. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#13110f);--ink:light-dark(#1b1714,#f3eee8);--mut:light-dark(#6b625b,#a99e94);--line:light-dark(#ebe4dc,#2c2622);--card:light-dark(#faf6f1,#1d1916);--track:light-dark(#d2492a,#c44325);--court:light-dark(#1f5fbf,#79a5f2);--bib:#c8f53a;--rain:light-dark(#1f5fbf,#79a5f2)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#13110f);--ink:light-dark(#1b1714,#f3eee8);--mut:light-dark(#554d47,#bdb3a9);--line:light-dark(#ebe4dc,#2c2622);--card:light-dark(#faf6f1,#1d1916);--track:light-dark(#d2492a,#c44325);--court:light-dark(#1f5fbf,#79a5f2);--bib:#c8f53a;--rain:light-dark(#1f5fbf,#79a5f2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
 h2{font-size:26px;margin:0 0 10px}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--court);outline-offset:2px}
 .wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
-.mut{color:var(--mut)}.small{font-size:14px}.scroll{overflow-x:auto}
+.mut{color:var(--mut)}.small{font-size:15px}.scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -67,22 +67,42 @@ main{padding:22px 0 10px}
 .add{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:600;white-space:nowrap}
 .row{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
 .row:last-child{border-bottom:1px solid var(--line)}
-.row .t{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;line-height:1;white-space:nowrap}
+.row .t{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:25px;line-height:1;white-space:nowrap}
 .row .t small{display:block;font-size:15px;color:var(--mut);font-weight:600;margin-top:3px}
-.row h3{font-size:20px}
-.row p{margin:3px 0 0;font-size:15px}
-.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;margin:4px 6px 0 0;white-space:nowrap;background:var(--card);border:1px solid var(--line)}
+.row h3{font-size:22px}
+.row p{margin:4px 0 0;font-size:16px}
+.tag{display:inline-block;font-size:14px;font-weight:600;padding:3px 9px;border-radius:6px;margin:4px 6px 0 0;white-space:nowrap;background:var(--card);border:1px solid var(--line)}
 .tag.ev{background:var(--bib);color:#1b1714;border-color:transparent}
 .tag.ext{border-color:var(--court);color:var(--court)}
 .tag.rain{background:var(--rain);color:#fff;border-color:transparent}
 .tag.reu{background:var(--court);color:#fff;border-color:transparent}
 .tag.disp{background:var(--track);color:#fff;border-color:transparent}
-.edit{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:600;font-size:14px;padding:0 10px}
+.edit{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:600;font-size:15px;padding:0 12px}
 .empty{padding:18px;border:2px dashed var(--line);border-radius:12px;color:var(--mut);text-align:center}
 .weekbar{display:flex;align-items:center;gap:8px;margin-bottom:14px}
 .weekbar h2{margin:0;flex:1;text-align:center;font-size:22px}
 .nav2{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
 .days{display:grid;gap:14px}
+.wgrid{display:grid;grid-template-columns:30px repeat(var(--n),minmax(0,1fr));gap:0 4px;--ph:54px}
+@media(min-width:700px){.wgrid{--ph:66px;grid-template-columns:40px repeat(var(--n),minmax(0,1fr));gap:0 8px}}
+.wgh{text-align:center;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:15px;line-height:1.1;padding:2px 0 6px;text-transform:capitalize}
+.wgh b{display:block;font-size:24px}
+.wgh.today{color:var(--track)}
+.wgh small{display:block;font-family:Barlow,sans-serif;font-size:11px;font-weight:600;color:var(--mut);margin-top:2px}
+.wgh small.rain{color:var(--rain)}
+.wgh .ad{display:block;width:100%;margin-top:3px;border:0;border-radius:5px;background:var(--ink);color:var(--bg);font:600 11px/1.2 Barlow,sans-serif;padding:3px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wax,.wcol{position:relative;height:calc(var(--h)*var(--ph))}
+.wax span{position:absolute;right:2px;font-size:12px;font-weight:700;color:var(--mut);line-height:1;margin-top:2px}
+.wcol{background:var(--card) repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px var(--ph));border-radius:8px}
+.wcol.today{box-shadow:inset 0 0 0 2px var(--track)}
+.wb{position:absolute;border:0;border-radius:6px;padding:3px 4px;overflow:hidden;text-align:left;background:var(--track);color:#fff;font:500 12px/1.2 Barlow,sans-serif;display:block}
+.wb b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:16px;line-height:1.05}
+.wb small{display:block;font-size:11px;opacity:.92;margin-top:1px}
+.wb i{display:inline-block;font-style:normal;font-weight:700;font-size:10px;background:rgba(0,0,0,.22);border-radius:4px;padding:0 4px;margin:2px 2px 0 0}
+.wb.ext{background:#2e7d4f}.wb.rain{background:var(--rain)}.wb.ev{box-shadow:inset 0 0 0 3px var(--bib)}.wb.reu{background:var(--ink);color:var(--bg)}
+@media(min-width:700px){.wb{font-size:13px;padding:5px 6px}.wb b{font-size:18px}.wb small{font-size:12px}}
+.wleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:14px}
+.wleg span{display:inline-flex;align-items:center;gap:6px}.wleg span::before{content:"";width:14px;height:14px;border-radius:4px;background:var(--c);box-shadow:var(--s,none)}
 @media(min-width:900px){.days{grid-template-columns:repeat(5,minmax(0,1fr))}.days .row{grid-template-columns:minmax(0,1fr) auto}.days .row .t{font-size:19px}}
 .day{background:var(--card);border-radius:14px;padding:12px 14px}
 .day.today{box-shadow:inset 0 0 0 3px var(--track)}
@@ -96,7 +116,7 @@ main{padding:22px 0 10px}
 .lcard h3{font-size:22px}
 .lcard .edit{align-self:flex-start;margin-top:4px}
 .count{font-family:"Barlow Condensed",sans-serif;font-size:44px;font-weight:700;color:var(--track);line-height:1}
-.note{font-size:13px;color:var(--mut);margin-top:6px}
+.note{font-size:14px;color:var(--mut);margin-top:6px}
 .big{--bb:light-dark(#1f5fbf,#1c4a94);background:var(--bb);color:#fff;border-radius:16px;padding:16px 18px 8px;margin-bottom:26px}
 .bighead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .bighead h2{font-size:30px;margin:0}.bighead span{font-weight:600;opacity:.85}
@@ -108,6 +128,7 @@ main{padding:22px 0 10px}
 .big .tag.reu{background:#fff;color:var(--bb)}
 .big .edit{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
 label.add.imp{display:inline-flex;align-items:center;cursor:pointer}
+.add svg{width:22px;height:22px;flex:none}
 .imp-prev{background:var(--card);border-radius:14px;padding:14px;margin-bottom:14px}
 .imp-prev label{display:block;font-size:14px;font-weight:600;margin:8px 0 4px}
 .cls{border-top:1px solid var(--line)}.cls:last-child{border-bottom:1px solid var(--line)}
@@ -138,6 +159,7 @@ label.add.imp{display:inline-flex;align-items:center;cursor:pointer}
 
  <section class="view" id="v-semaine">
   <div class="weekbar"><button class="nav2" id="wprev" aria-label="Semaine précédente">‹</button><h2 id="wtitle"></h2><button class="nav2" id="wnext" aria-label="Semaine suivante">›</button></div>
+  <div class="chips" id="wtog" style="justify-content:center"></div>
   <div class="days" id="days"></div>
   <div class="sec" style="margin-top:22px"><div class="sechead"><h2>Emploi du temps type</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="add imp" for="ics">Importer Pronote</label><button class="add" data-new="edt">+ Créneau</button></div></div><p class="note" style="margin-top:0">Dans votre espace Pronote : Emploi du temps, icône iCal, puis téléchargez le fichier .ics et ouvrez-le ici. Refaites l'import après chaque changement d'emploi du temps.</p><div id="edt-list"></div></div>
  </section>
@@ -166,8 +188,9 @@ label.add.imp{display:inline-flex;align-items:center;cursor:pointer}
   <div class="cards" id="llist"></div>
   <div class="sec" style="margin-top:28px">
    <h2>Réglages</h2>
-   <label class="small" for="ville">Commune pour la météo</label>
-   <input class="search" id="ville" placeholder="ex. Nantes">
+   <h3 style="font-size:20px;margin-bottom:4px">Localisation pour la météo</h3>
+   <p style="margin:0 0 8px" id="villecur"></p>
+   <p style="margin:0 0 16px"><button class="add" data-loc="">Changer la localisation</button></p>
    <div style="display:flex;gap:8px;flex-wrap:wrap">
     <button class="edit" id="exp">Exporter une sauvegarde</button><label class="edit" for="imp" style="display:inline-flex;align-items:center;cursor:pointer">Restaurer une sauvegarde</label><input type="file" id="imp" accept=".json,application/json" hidden>
     <button class="edit" id="reset">Vider les exemples</button>
@@ -179,9 +202,9 @@ label.add.imp{display:inline-flex;align-items:center;cursor:pointer}
 
 <style data-app>
 .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:5}
-.tabs button{border:0;background:none;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--mut);border-radius:10px}
+.tabs button{border:0;background:none;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:700;color:var(--mut);border-radius:10px}
 .tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tabs button.on{color:var(--track)}
+.tabs button.on{color:var(--track);background:var(--card)}
 dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(20,10,5,.5)}
 dialog form{padding:20px;display:grid;gap:12px}
@@ -278,19 +301,21 @@ const lieu=id=>S.lieux.find(l=>l.id===id);
 const lname=id=>lieu(id)?.nom||id||'';
 const isExt=id=>lieu(id)?.type==='Extérieur';
 const DAYS=['','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+const pin='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 const drop='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s-7 8-7 13a7 7 0 0 0 14 0c0-5-7-13-7-13z"/></svg>';
 function save(){S.savedAt=Date.now();try{localStorage.setItem('eps-carnet',JSON.stringify(S))}catch(e){$('sync').textContent='Mémoire pleine'}render()}
 // météo Open-Meteo
 let WX=null;try{WX=JSON.parse(localStorage.getItem('eps-wx')||'null')}catch(e){}
-async function loadWx(force){const v=(S.ville||'').trim();if(!v||!navigator.onLine)return;if(!force&&WX&&WX.ville===v&&Date.now()-WX.at<3600e3)return;
- try{let g=WX&&WX.ville===v&&WX.geo?WX.geo:null;
+const wxKey=()=>S.geo&&S.geo.lat!=null?(+S.geo.lat).toFixed(3)+','+(+S.geo.lon).toFixed(3):(S.ville||'').trim();
+async function loadWx(force){const v=(S.ville||'').trim(),key=wxKey();if(!key||!navigator.onLine)return;if(!force&&WX&&WX.key===key&&WX.H&&Date.now()-WX.at<3600e3)return;
+ try{let g=S.geo&&S.geo.lat!=null?S.geo:(WX&&WX.key===key&&WX.geo?WX.geo:null);
   if(!g){const j=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&format=json&name='+encodeURIComponent(v))).json();
-   if(!j.results||!j.results.length){WX={ville:v,err:'Commune introuvable',at:Date.now()};localStorage.setItem('eps-wx',JSON.stringify(WX));render();return}
+   if(!j.results||!j.results.length){WX={key,ville:v,err:'Commune introuvable',at:Date.now()};localStorage.setItem('eps-wx',JSON.stringify(WX));render();return}
    const x=j.results[0];g={lat:x.latitude,lon:x.longitude,nom:x.name}}
   const j=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&hourly=temperature_2m,precipitation_probability,precipitation&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum&timezone=auto&forecast_days=14`)).json();
   const H={},D={};j.hourly.time.forEach((t,i)=>H[t]={t:j.hourly.temperature_2m[i],pp:j.hourly.precipitation_probability[i],mm:j.hourly.precipitation[i]});
   j.daily.time.forEach((t,i)=>D[t]={max:j.daily.temperature_2m_max[i],min:j.daily.temperature_2m_min[i],pp:j.daily.precipitation_probability_max[i],mm:j.daily.precipitation_sum[i]});
-  WX={ville:v,geo:g,at:Date.now(),H,D};try{localStorage.setItem('eps-wx',JSON.stringify(WX))}catch(e){}render()}catch(e){}}
+  WX={key,ville:g.nom||v,geo:g,at:Date.now(),H,D};try{localStorage.setItem('eps-wx',JSON.stringify(WX))}catch(e){}render()}catch(e){}}
 function wxSlot(ds,a,b){if(!WX||!WX.H)return null;const h0=+a.slice(0,2),h1=Math.max(h0+1,Math.ceil((+b.slice(0,2))+(+b.slice(3,5))/60));let pp=-1,mm=0,t=null;
  for(let x=h0;x<h1;x++){const k=WX.H[`${ds}T${pad(x)}:00`];if(!k)continue;if(k.pp!=null)pp=Math.max(pp,k.pp);mm+=k.mm||0;if(t==null)t=k.t}
  return pp<0&&t==null?null:{pp:Math.max(pp,0),mm:Math.round(mm*10)/10,t:t==null?null:Math.round(t)}}
@@ -305,7 +330,7 @@ function renderHero(){$('hdate').textContent=today.toLocaleDateString('fr-FR',{w
  for(let i=0;i<14&&!nx;i++){const ds=iso(add(today,i));const s=slotsOn(ds).find(e=>i>0||e.fin>hm);if(s)nx={e:s,ds,i}}
  $('next').innerHTML=nx?`<span class="num">${esc(nx.e.debut)}</span><span class="lbl">${nx.i===0?'Prochain cours aujourd\'hui':esc('Prochain cours '+(nx.i===1?'demain':fd(nx.ds,{weekday:'long',day:'numeric'})))}<b>${esc(nx.e.classe)} · ${esc(nx.e.activite)}</b>${esc(lname(nx.e.lieu))}</span>`:'<span class="lbl">Aucun cours prévu dans les deux semaines.</span>';
  const ds=nx?nx.ds:T,on=!!S.pluie[ds],v=S.ville||'',w=nx?wxSlot(nx.ds,nx.e.debut,nx.e.fin||nx.e.debut):null,dd=WX&&WX.D&&WX.D[ds];
- $('wx').innerHTML=`<button class="pill ${on?'on':''}" id="rain" data-d="${ds}">${drop}${on?'Pluie annoncée':'Pluie ?'} · ${esc(ds===T?'aujourd\'hui':fd(ds,{weekday:'long'}))}</button><a class="pill" href="https://meteofrance.com/" target="_blank" rel="noopener">Météo-France</a>${w?`<span class="pill on">${esc(w.t+'° · pluie '+w.pp+' %'+(w.mm?' · '+w.mm+' mm':''))} pendant le cours</span>`:dd?`<span class="pill on">${esc(Math.round(dd.min)+'° / '+Math.round(dd.max)+'° · pluie '+dd.pp+' %')}</span>`:''}${WX&&WX.err?`<span class="pill">${esc(v+' : commune introuvable')}</span>`:''}<button class="pill" id="inst" hidden>Installer l'application</button>`;
+ $('wx').innerHTML=`<button class="pill ${on?'on':''}" id="rain" data-d="${ds}">${drop}${on?'Pluie annoncée':'Pluie ?'} · ${esc(ds===T?'aujourd\'hui':fd(ds,{weekday:'long'}))}</button><button class="pill" data-loc="">${pin}${esc(S.geo&&S.geo.nom||S.ville||'Choisir ma ville')}</button>${w?`<span class="pill on">${esc(w.t+'° · pluie '+w.pp+' %'+(w.mm?' · '+w.mm+' mm':''))} pendant le cours</span>`:dd?`<span class="pill on">${esc(Math.round(dd.min)+'° / '+Math.round(dd.max)+'° · pluie '+dd.pp+' %')}</span>`:''}${WX&&WX.err&&!S.geo?`<button class="pill" data-loc="">${esc(v+' : commune introuvable, changer')}</button>`:''}`;
  $('rain').onclick=e=>{const d=e.currentTarget.dataset.d;if(S.pluie[d])delete S.pluie[d];else S.pluie[d]=true;save()}}
 function renderJour(){const sl=slotsOn(T);
  $('j-cours').innerHTML=sl.length?sl.map(e=>coursRow(e,T)).join(''):'<div class="empty">Pas de cours aujourd\'hui. Le prochain est affiché en haut.</div>';
@@ -320,11 +345,34 @@ function renderJour(){const sl=slotsOn(T);
  $('demo-note').style.display=S.demo?'':'none'}
 function dRow(d){const st=d.retour<=T?'Terminée':d.debut>T?'À venir':'En cours';
  return `<div class="row"><div class="t">${esc(fd(d.retour,{day:'numeric'}))}<small>${esc(fd(d.retour,{month:'short'}))}</small></div><div><h3>${esc(d.eleve)}</h3><p class="mut">${esc(d.classe)} · retour le ${esc(fd(d.retour,{weekday:'long',day:'numeric',month:'long'}))}</p>${d.remarque?`<p>${esc(d.remarque)}</p>`:''}<span class="tag ${st==='En cours'?'disp':''}">${st}</span>${d.inapt?`<span class="tag">Inaptitude ${esc(d.inapt.toLowerCase())}</span>`:''}${d.certif?`<span class="tag ${d.certif==='Reçu'?'':'ev'}">Certificat ${esc(d.certif.toLowerCase())}</span>`:''}${d.certif==='Reçu'?`<span class="tag ${d.transmis==='Oui'?'':'ev'}">${d.transmis==='Oui'?'Transmis vie scolaire':'À transmettre'}</span>`:''}</div><button class="edit" data-ed="dispense" data-id="${esc(d.id)}">Modifier</button></div>`}
-let wk=0;
+let wk=0,WV='grille';try{WV=localStorage.getItem('eps-wview')||'grille'}catch(e){}
+const tm=s=>s&&/^\d{1,2}:\d{2}/.test(s)?+s.split(':')[0]+(+s.split(':')[1])/60:NaN;
+function lay(items){items.sort((a,b)=>a.s-b.s);let cl=[],end=-1;
+ const flush=()=>{const lanes=[];cl.forEach(it=>{let i=lanes.findIndex(e=>e<=it.s);if(i<0){i=lanes.length;lanes.push(0)}lanes[i]=it.e;it.l=i});cl.forEach(it=>it.n=lanes.length);cl=[]};
+ items.forEach(it=>{if(cl.length&&it.s>=end)flush();cl.push(it);end=Math.max(end,it.e)});if(cl.length)flush();return items}
+function weekGrid(mon,idx){
+ const cols=idx.map(i=>{const ds=iso(add(mon,i)),it=[],allday=[];
+  slotsOn(ds).forEach(e=>{const se=S.seances.find(s=>s.date===ds&&s.classe===e.classe),ev=S.evals.find(v=>v.date===ds&&v.classe===e.classe),lid=se?.lieu||e.lieu,ext=isExt(lid),w=wxSlot(ds,e.debut,e.fin||e.debut),rain=ext&&(S.pluie[ds]||isWet(w)),dp=dispOn(ds,e.classe).length;
+   const s=tm(e.debut),f=tm(e.fin);if(isNaN(s))return;
+   it.push({s,e:isNaN(f)||f<=s?s+1:f,c:'wb'+(ext?' ext':'')+(rain?' rain':'')+(ev?' ev':''),ed:se?'seance':'edt',id:se?se.id:e.id,
+    h:`<b>${esc(e.classe)}</b>${esc(se?se.titre:e.activite)}<small>${esc(e.debut)}${e.fin?'–'+esc(e.fin):''}</small><small>${esc(lname(lid))}</small>${ev?'<i>Éval</i>':''}${rain?'<i>Pluie</i>':''}${dp?`<i>${dp} disp.</i>`:''}`})});
+  S.reunions.filter(r=>r.date===ds).forEach(r=>{const s=tm(r.heure);if(isNaN(s)){allday.push(r);return}
+   it.push({s,e:s+1,c:'wb reu',ed:'reunion',id:r.id,h:`<b>${esc(r.titre)}</b><small>${esc(r.heure)}${r.lieu?' · '+esc(r.lieu):''}</small>`})});
+  return{ds,it:lay(it),allday}});
+ let h0=8,h1=17;cols.forEach(c=>c.it.forEach(x=>{h0=Math.min(h0,Math.floor(x.s));h1=Math.max(h1,Math.ceil(x.e))}));h1=Math.min(h1,24);
+ const hrs=[];for(let h=h0;h<h1;h++)hrs.push(`<span style="top:calc(${h-h0}*var(--ph))">${h}h</span>`);
+ return `<div class="wgrid" style="--n:${idx.length};--h:${h1-h0}"><div></div>${cols.map(c=>{const d=WX&&WX.D&&WX.D[c.ds],wet=S.pluie[c.ds]||(d&&d.pp>=60);
+   return `<div class="wgh ${c.ds===T?'today':''}">${esc(fd(c.ds,{weekday:'short'}).replace('.',''))}<b>${esc(fd(c.ds,{day:'numeric'}))}</b>${d?`<small class="${wet?'rain':''}">${esc(Math.round(d.max)+'° · '+d.pp+' %')}</small>`:S.pluie[c.ds]?'<small class="rain">Pluie</small>':''}${c.allday.map(r=>`<button class="ad" data-ed="reunion" data-id="${esc(r.id)}">${esc(r.titre)}</button>`).join('')}</div>`}).join('')}
+  <div class="wax">${hrs.join('')}</div>${cols.map(c=>`<div class="wcol ${c.ds===T?'today':''}">${c.it.map(x=>`<button class="${x.c}" data-ed="${x.ed}" data-id="${esc(x.id)}" style="top:calc(${x.s-h0}*var(--ph) + 1px);height:calc(${x.e-x.s}*var(--ph) - 2px);left:calc(${x.l}*100%/${x.n} + 2px);width:calc(100%/${x.n} - 4px)">${x.h}</button>`).join('')}</div>`).join('')}</div>
+  <div class="wleg"><span style="--c:var(--track)">Couvert</span><span style="--c:#2e7d4f">Extérieur</span><span style="--c:var(--rain)">Pluie prévue</span><span style="--c:transparent;--s:inset 0 0 0 3px var(--bib)">Évaluation</span><span style="--c:var(--ink)">Événement</span></div>
+  <p class="note">Touchez un cours pour le modifier. Les bilans se font depuis « Aujourd'hui » ou la vue Liste.</p>`}
 function renderSemaine(){const mon=add(today,(today.getDay()===0?1:today.getDay()===6?2:1-today.getDay())+wk*7);
  $('wtitle').textContent='Semaine du '+mon.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
- $('days').innerHTML=[0,1,2,3,4].map(i=>{const ds=iso(add(mon,i));const sl=slotsOn(ds);const re=S.reunions.filter(r=>r.date===ds);
-  return `<div class="day ${ds===T?'today':''}"><h3>${esc(fd(ds,{weekday:'long',day:'numeric'}))}${(()=>{const d=WX&&WX.D&&WX.D[ds];return d?` <span class="tag ${d.pp>=60||S.pluie[ds]?'rain':''}">${esc(Math.round(d.max)+'° · '+d.pp+' %')}</span>`:S.pluie[ds]?' <span class="tag rain">Pluie</span>':''})()}</h3>${sl.map(e=>coursRow(e,ds)).join('')}${re.map(r=>`<div class="row"><div class="t">${esc(r.heure)}</div><div><span class="tag reu">${esc(r.type||'Réunion')}</span><h3>${esc(r.titre)}</h3><p class="mut">${esc(r.lieu)}</p></div><button class="edit" data-ed="reunion" data-id="${esc(r.id)}">Voir</button></div>`).join('')}${!sl.length&&!re.length?'<p class="mut">Libre</p>':''}</div>`}).join('');
+ const idx=S.edt.some(e=>+e.jour===6)||S.reunions.some(r=>r.date===iso(add(mon,5)))?[0,1,2,3,4,5]:[0,1,2,3,4];
+ $('wtog').innerHTML=[['grille','Vue grille'],['liste','Vue liste']].map(([k,l])=>`<button class="chip ${WV===k?'on':''}" data-wv="${k}">${l}</button>`).join('');
+ if(WV==='grille'){$('days').className='';$('days').innerHTML=weekGrid(mon,idx)}else{$('days').className='days';
+ $('days').innerHTML=idx.map(i=>{const ds=iso(add(mon,i));const sl=slotsOn(ds);const re=S.reunions.filter(r=>r.date===ds);
+  return `<div class="day ${ds===T?'today':''}"><h3>${esc(fd(ds,{weekday:'long',day:'numeric'}))}${(()=>{const d=WX&&WX.D&&WX.D[ds];return d?` <span class="tag ${d.pp>=60||S.pluie[ds]?'rain':''}">${esc(Math.round(d.max)+'° · '+d.pp+' %')}</span>`:S.pluie[ds]?' <span class="tag rain">Pluie</span>':''})()}</h3>${sl.map(e=>coursRow(e,ds)).join('')}${re.map(r=>`<div class="row"><div class="t">${esc(r.heure)}</div><div><span class="tag reu">${esc(r.type||'Réunion')}</span><h3>${esc(r.titre)}</h3><p class="mut">${esc(r.lieu)}</p></div><button class="edit" data-ed="reunion" data-id="${esc(r.id)}">Voir</button></div>`).join('')}${!sl.length&&!re.length?'<p class="mut">Libre</p>':''}</div>`}).join('')}
  const ed=[...S.edt].sort((a,b)=>(a.jour+a.debut).localeCompare(b.jour+b.debut));
  $('edt-list').innerHTML=ed.length?ed.map(e=>`<div class="row"><div class="t">${esc(e.debut)}<small>${esc(DAYS[e.jour]||'')}</small></div><div><h3>${esc(e.classe)} · ${esc(e.activite)}</h3><p class="mut">${esc(e.debut)}–${esc(e.fin)} · ${esc(lname(e.lieu))}</p></div><button class="edit" data-ed="edt" data-id="${esc(e.id)}">Modifier</button></div>`).join(''):'<div class="empty">Ajoutez vos créneaux hebdomadaires.</div>'}
 let af='tout';
@@ -373,7 +421,7 @@ function renderDisp(){renderClasses();const cls=[...new Set(S.dispenses.map(d=>d
  const l=S.dispenses.filter(d=>!df||d.classe===df).sort((a,b)=>((a.retour<=T)-(b.retour<=T))||a.retour.localeCompare(b.retour));
  $('dlist').innerHTML=l.length?l.map(dRow).join(''):'<div class="empty">Aucun élève dispensé.</div>'}
 function renderLieux(){$('llist').innerHTML=S.lieux.length?S.lieux.map(l=>`<div class="lcard"><span class="tag ${l.type==='Extérieur'?'ext':''}" style="align-self:flex-start">${esc(l.type)}</span><h3>${esc(l.nom)}</h3>${l.adresse?`<a href="https://www.google.com/maps/search/${encodeURIComponent(l.adresse+' '+(S.ville||''))}" target="_blank" rel="noopener">${esc(l.adresse)}</a>`:''}${l.notes?`<p class="mut small" style="margin:0">${esc(l.notes)}</p>`:''}<p class="small" style="margin:0">${S.edt.filter(e=>e.lieu===l.id).map(e=>esc(DAYS[e.jour].slice(0,3)+' '+e.debut+' '+e.classe)).join(' · ')}</p><button class="edit" data-ed="lieu" data-id="${esc(l.id)}">Modifier</button></div>`).join(''):'<div class="empty">Ajoutez vos installations.</div>';
- if(document.activeElement!==$('ville'))$('ville').value=S.ville||''}
+ $('villecur').textContent=S.geo&&S.geo.nom?S.geo.nom+(S.geo.info?' ('+S.geo.info+')':''):S.ville?S.ville:'Aucune localisation choisie : la météo est désactivée.'}
 function render(){renderHero();renderJour();renderSemaine();renderAgenda();renderDisp();renderLieux()}
 // bilans de séance
 const LV=['','MI','MF','MS','TBM'],LVN=['','Maîtrise insuffisante','Maîtrise fragile','Maîtrise satisfaisante','Très bonne maîtrise'];
@@ -518,6 +566,8 @@ function openForm(ty,id,pre){const D=DEF[ty],it=id?S[D.k].find(x=>x.id===id):nul
  $('dlg').showModal()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.v){document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+b.dataset.v));scrollTo(0,0)}
+ else if(b.dataset.loc!==undefined)openLoc();
+ else if(b.dataset.wv){WV=b.dataset.wv;try{localStorage.setItem('eps-wview',WV)}catch(err){}renderSemaine()}
  else if(b.dataset.new)openForm(b.dataset.new);
  else if(b.dataset.ed)openForm(b.dataset.ed,b.dataset.id);
  else if(b.dataset.bil)openBilan(b.dataset.bil,b.dataset.cl,b.dataset.act,b.dataset.bid);
@@ -530,7 +580,32 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.df!==undefined){df=b.dataset.df;renderDisp()}});
 $('wprev').onclick=()=>{wk--;renderSemaine()};$('wnext').onclick=()=>{wk++;renderSemaine()};
 $('asearch').oninput=renderAgenda;
-$('ville').onchange=e=>{S.ville=e.target.value.trim();WX=null;save();loadWx(true)};
+// choix de la localisation météo
+function setGeo(g){S.geo=g;S.ville=g.nom;WX=null;save();loadWx(true);$('bdlg').close()}
+function openLoc(msg,res){const cur=S.geo&&S.geo.nom||S.ville||'';
+ $('bin').innerHTML=`<div><h2>Ma localisation</h2><p class="mut" style="margin:4px 0 0">La météo des cours (température, risque de pluie) est calculée pour ce lieu.${cur?' Actuellement : <b>'+esc(cur)+'</b>.':''}</p></div>
+ <button type="button" class="add" id="loc-gps" style="display:flex;align-items:center;justify-content:center;gap:8px">${pin}Utiliser ma position actuelle</button>
+ <div><h3>Ou chercher une commune</h3><div class="compadd"><input id="loc-q" type="search" placeholder="ex. Rennes, 35000…" autocomplete="off" enterkeyhint="search"><button type="button" class="edit" id="loc-go">Chercher</button></div></div>
+ ${msg?`<p style="margin:0;font-weight:600">${esc(msg)}</p>`:''}
+ ${res&&res.length?`<div>${res.map((x,i)=>`<div class="ir"><div><h4>${esc(x.name)}</h4><p>${esc([x.postcodes&&x.postcodes[0],x.admin2,x.admin1,x.country_code!=='FR'?x.country:''].filter(Boolean).join(' · '))}</p></div><button type="button" class="edit" data-pick="${i}">Choisir</button></div>`).join('')}</div>`:''}
+ <div class="dbtn"><span></span><button type="button" class="ghost" id="loc-close">Fermer</button></div>`;
+ const search=async()=>{const q=$('loc-q').value.trim();if(!q)return;if(!navigator.onLine){openLoc('Pas de connexion internet.');return}
+  try{const j=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=8&language=fr&format=json&name='+encodeURIComponent(q))).json();
+   const r=(j.results||[]).sort((a,b)=>(b.country_code==='FR')-(a.country_code==='FR'));openLoc(r.length?'':'Aucune commune trouvée pour « '+q+' ».',r);if(!r.length)$('loc-q').value=q}catch(e){openLoc('Recherche impossible pour le moment.')}};
+ $('loc-q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search()}};
+ $('bin').onchange=null;
+ $('bin').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='loc-close')$('bdlg').close();
+  else if(b.id==='loc-go')search();
+  else if(b.dataset.pick){const x=res[+b.dataset.pick];setGeo({lat:x.latitude,lon:x.longitude,nom:x.name,info:[x.postcodes&&x.postcodes[0],x.admin2].filter(Boolean).join(', ')})}
+  else if(b.id==='loc-gps'){if(!navigator.geolocation){openLoc('La localisation n\'est pas disponible sur cet appareil : cherchez votre commune.');return}
+   b.textContent='Recherche de votre position…';b.disabled=true;
+   navigator.geolocation.getCurrentPosition(async p=>{const lat=+p.coords.latitude.toFixed(4),lon=+p.coords.longitude.toFixed(4);let nom='Ma position',info='';
+    try{const j=await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=fr`)).json();if(j.city||j.locality){nom=j.city||j.locality;info=j.postcode||''}}catch(e){}
+    setGeo({lat,lon,nom,info})},
+    err=>openLoc(err.code===1?'Vous avez refusé l\'accès à la position. Autorisez-la dans les réglages du téléphone, ou cherchez votre commune ci-dessous.':'Position introuvable pour le moment : cherchez votre commune ci-dessous.'),
+    {enableHighAccuracy:false,timeout:15000,maximumAge:600000})}};
+ if(!$('bdlg').open)$('bdlg').showModal()}
 $('reset').onclick=e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer : tout effacer';return}
  Object.assign(S,{demo:false,dossiers:S.dossiers,classes:[],bilans:[],comps:{},lieux:[],edt:[],seances:[],evals:[],reunions:[],dispenses:[],pluie:{}});b.textContent='Vider les exemples';delete b.dataset.ok;save()};
 // fichiers sur le téléphone (IndexedDB)
@@ -568,9 +643,6 @@ bkInfo();
 const net=()=>{$('sync').textContent=navigator.onLine?'Sur ce téléphone':'Hors ligne'};addEventListener('online',()=>{net();loadWx()});addEventListener('offline',net);net();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 loadWx();setInterval(()=>loadWx(),3600e3);
-let DEFER=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;render()});
-document.addEventListener('click',async e=>{if(e.target.closest('#inst')&&DEFER){DEFER.prompt();await DEFER.userChoice;DEFER=null;render()}});
-const _rh=renderHero;renderHero=function(){_rh();const b=$('inst');if(b)b.hidden=!DEFER};renderHero();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
