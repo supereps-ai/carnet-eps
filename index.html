@@ -79,6 +79,13 @@ main{padding:22px 0 10px}
 .tag.rain{background:var(--rain);color:#fff;border-color:transparent}
 .tag.reu{background:var(--court);color:#fff;border-color:transparent}
 .tag.disp{background:var(--track);color:#fff;border-color:transparent}
+.ccl{background:var(--cc);color:var(--ci);border-color:transparent;padding:0 7px;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.tag.ccl{padding:3px 9px}
+.sw{display:inline-block;width:18px;height:18px;border-radius:5px;background:var(--cc);margin-right:6px;vertical-align:-4px}
+.pal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.pal button{aspect-ratio:1;min-height:44px;border-radius:12px;border:3px solid transparent}
+.pal button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--bg)}
+.cchip{min-height:40px;padding:0 14px;border-radius:99px;border:0;background:var(--cc);color:var(--ci);font-weight:700}
 .edit{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:600;font-size:15px;padding:0 12px}
 .empty{padding:18px;border:2px dashed var(--line);border-radius:12px;color:var(--mut);text-align:center}
 .weekbar{display:flex;align-items:center;gap:8px;margin-bottom:14px}
@@ -97,13 +104,13 @@ main{padding:22px 0 10px}
 .wax span{position:absolute;right:2px;font-size:12px;font-weight:700;color:var(--mut);line-height:1;margin-top:2px}
 .wcol{background:var(--card) repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px var(--ph));border-radius:8px}
 .wcol.today{box-shadow:inset 0 0 0 2px var(--track)}
-.wb{position:absolute;border:0;border-radius:6px;padding:3px 4px;overflow:hidden;text-align:left;background:var(--track);color:#fff;font:500 12px/1.2 Barlow,sans-serif;display:block}
+.wb{position:absolute;border:0;border-radius:6px;padding:3px 4px;overflow:hidden;text-align:left;background:var(--cc,var(--track));color:var(--ci,#fff);font:500 12px/1.2 Barlow,sans-serif;display:block}
 .wb b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:16px;line-height:1.05}
 .wb small{display:block;font-size:11px;opacity:.92;margin-top:1px}
-.wb i{display:inline-block;font-style:normal;font-weight:700;font-size:10px;background:rgba(0,0,0,.22);border-radius:4px;padding:0 4px;margin:2px 2px 0 0}
-.wb.ext{background:#2e7d4f}.wb.rain{background:var(--rain)}.wb.ev{box-shadow:inset 0 0 0 3px var(--bib)}.wb.reu{background:var(--ink);color:var(--bg)}
+.wb i{display:inline-block;font-style:normal;font-weight:700;font-size:10px;background:rgba(0,0,0,.28);color:#fff;border-radius:4px;padding:0 4px;margin:2px 2px 0 0}
+.wb i.ev{background:#1b1714;color:var(--bib)}.wb i.rain{background:#1f5fbf}.wb i.ok{background:#fff;color:#1b1714}.wb .obj{font-weight:700;opacity:1;margin-top:3px}.wb.reu{background:var(--ink);color:var(--bg)}
 @media(min-width:700px){.wb{font-size:13px;padding:5px 6px}.wb b{font-size:18px}.wb small{font-size:12px}}
-.wleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:14px}
+.wleg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-size:15px}
 .wleg span{display:inline-flex;align-items:center;gap:6px}.wleg span::before{content:"";width:14px;height:14px;border-radius:4px;background:var(--c);box-shadow:var(--s,none)}
 @media(min-width:900px){.days{grid-template-columns:repeat(5,minmax(0,1fr))}.days .row{grid-template-columns:minmax(0,1fr) auto}.days .row .t{font-size:19px}}
 .day{background:var(--card);border-radius:14px;padding:12px 14px}
@@ -136,7 +143,7 @@ label.add.imp{display:inline-flex;align-items:center;cursor:pointer}
 .cls{border-top:1px solid var(--line)}.cls:last-child{border-bottom:1px solid var(--line)}
 .cls summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;cursor:pointer}
 .cls summary::-webkit-details-marker{display:none}
-.cls summary::before{content:"";width:22px;height:18px;flex:none;border-radius:3px;background:var(--court);clip-path:polygon(0 0,40% 0,50% 18%,100% 18%,100% 100%,0 100%)}
+.cls summary::before{content:"";width:22px;height:18px;flex:none;border-radius:3px;background:var(--cc,var(--court));clip-path:polygon(0 0,40% 0,50% 18%,100% 18%,100% 100%,0 100%)}
 .cls summary b{font-family:"Barlow Condensed",sans-serif;font-size:22px}
 .cls summary .mut{margin-left:auto;font-size:14px;white-space:nowrap}
 .cls ul{list-style:none;margin:0 0 12px;padding:0 0 0 34px}
@@ -322,11 +329,34 @@ function wxSlot(ds,a,b){if(!WX||!WX.H)return null;const h0=+a.slice(0,2),h1=Math
  for(let x=h0;x<h1;x++){const k=WX.H[`${ds}T${pad(x)}:00`];if(!k)continue;if(k.pp!=null)pp=Math.max(pp,k.pp);mm+=k.mm||0;if(t==null)t=k.t}
  return pp<0&&t==null?null:{pp:Math.max(pp,0),mm:Math.round(mm*10)/10,t:t==null?null:Math.round(t)}}
 const isWet=w=>w&&(w.pp>=50||w.mm>=0.5);
+// couleurs des classes
+const PAL=['#f5c400','#e4572e','#2e86de','#2e9e5b','#8e44ad','#f08a24','#14a3a3','#d63384','#5c6b7a','#7cb518','#a0522d','#1d3fa8'];
+const allCl=()=>[...new Set([...S.edt.map(e=>e.classe),...S.classes.map(c=>c.nom)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
+function ensureColors(){S.colors=S.colors||{};let ch=false;allCl().forEach(c=>{if(!S.colors[c]){const used=new Set(Object.values(S.colors));S.colors[c]=PAL.find(x=>!used.has(x))||PAL[Object.keys(S.colors).length%PAL.length];ch=true}});
+ if(ch){S.savedAt=S.savedAt||Date.now();try{localStorage.setItem('eps-carnet',JSON.stringify(S))}catch(e){}}}
+const cink=h=>{const n=parseInt(String(h).slice(1),16);if(isNaN(n))return '#fff';const r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>150?'#1b1714':'#fff'};
+const cst=cl=>{const c=/^#[0-9a-f]{6}$/i.test(S.colors&&S.colors[cl]||'')?S.colors[cl]:'#5c6b7a';return `--cc:${c};--ci:${cink(c)}`};
+function openColor(cl){const cur=S.colors[cl];
+ $('bin').innerHTML=`<div><h2>Couleur · ${esc(cl)}</h2><p class="mut" style="margin:4px 0 0">Cette couleur s'applique à tous les cours de la classe, dans le planning et les listes.</p></div>
+ <div class="pal">${PAL.map(x=>`<button type="button" data-pc="${x}" style="background:${x}" aria-label="Couleur ${x}" aria-pressed="${x===cur}"></button>`).join('')}</div>
+ <label class="chk" style="gap:12px">Autre couleur <input type="color" id="col-in" value="${esc(cur||'#888888')}" style="width:64px;height:44px;padding:0;border:0;background:none"></label>
+ <p style="margin:0"><span class="tag ccl" style="${cst(cl)}">${esc(cl)}</span> aperçu</p>
+ <div class="dbtn"><span></span><button type="button" class="add" id="col-close">Terminé</button></div>`;
+ const set=c=>{S.colors[cl]=c;save();openColor(cl)};
+ $('bin').onchange=e=>{if(e.target.id==='col-in')set(e.target.value)};
+ $('bin').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='col-close')$('bdlg').close();else if(b.dataset.pc)set(b.dataset.pc)};
+ if(!$('bdlg').open)$('bdlg').showModal()}
+// objectifs : passent au prochain cours de la même classe dans la même activité
+const same=(a,b)=>norm(a)===norm(b);
+const bApsa=b=>b.apsa||b.activite||'';
+function nextOcc(cl,apsa,after){if(!apsa)return null;for(let i=1;i<=120;i++){const ds=iso(add(pd(after),i));if(slotsOn(ds).some(e=>e.classe===cl&&same(e.activite,apsa)))return ds}return null}
+function objFor(ds,cl,apsa){const pb=S.bilans.filter(b=>b.classe===cl&&b.date<ds&&b.idees&&b.idees.trim()&&same(bApsa(b),apsa)).sort((a,b)=>b.date.localeCompare(a.date))[0];return pb&&nextOcc(cl,apsa,pb.date)===ds?pb:null}
+const findBil=(ds,cl,apsa)=>S.bilans.find(b=>b.date===ds&&b.classe===cl&&(!apsa||!b.apsa||same(b.apsa,apsa)));
 // prochains événements datés d'un jour
 function slotsOn(ds){const wd=pd(ds).getDay();return S.edt.filter(e=>+e.jour===wd).sort((a,b)=>a.debut.localeCompare(b.debut))}
 function dispOn(ds,cl){return S.dispenses.filter(d=>d.classe===cl&&d.debut<=ds&&d.retour>ds)}
 function coursRow(e,ds,showDate){const se=S.seances.find(s=>s.date===ds&&s.classe===e.classe);const ev=S.evals.find(v=>v.date===ds&&v.classe===e.classe);const dp=dispOn(ds,e.classe);const ext=isExt(se?.lieu||e.lieu),w=wxSlot(ds,e.debut,e.fin||e.debut),rain=ext&&(S.pluie[ds]||isWet(w));
- return `<div class="row"><div class="t">${esc(e.debut)}<small>${esc(e.fin)}</small></div><div><h3>${esc(e.classe)} · ${esc(se?se.titre:e.activite)}</h3><p class="mut">${esc(lname(se?.lieu||e.lieu))}${showDate?' · '+esc(fd(ds)):''}</p>${se&&se.contenu?`<p>${esc(se.contenu)}</p>`:''}<div>${ev?`<span class="tag ev">Évaluation ${esc(ev.activite)}</span>`:''}${ext?`<span class="tag ${rain?'rain':'ext'}">${esc(rain?(isWet(w)?`Pluie ${w.pp} % : prévoir un repli`:'Pluie annoncée : prévoir un repli'):'Extérieur'+(w?` · ${w.t}° · pluie ${w.pp} %`:''))}</span>`:''}${!ext&&w?`<span class="tag">${esc(w.t+'°')}</span>`:''}${dp.length?`<span class="tag disp">${dp.length} dispensé${dp.length>1?'s':''}</span>`:''}</div>${(()=>{const pb=S.bilans.filter(b=>b.classe===e.classe&&b.date<ds&&b.idees).sort((a,b)=>b.date.localeCompare(a.date))[0];return pb&&ds>=T?`<p class="idea"><b>Idées du ${esc(fd(pb.date,{day:'numeric',month:'short'}))} :</b> ${esc(pb.idees)}</p>`:''})()}</div><div class="btns">${ds<=T?(()=>{const bl=S.bilans.find(b=>b.date===ds&&b.classe===e.classe);return `<button class="edit ${bl?'done':''}" data-bil="${esc(ds)}" data-cl="${esc(e.classe)}" data-act="${esc(se?se.titre:e.activite)}">${bl?'Bilan fait':'Bilan'}</button>`})():''}<button class="edit" data-ed="${se?'seance':'edt'}" data-id="${esc(se?se.id:e.id)}">${se?'Séance':'Modifier'}</button></div></div>`}
+ return `<div class="row"><div class="t">${esc(e.debut)}<small>${esc(e.fin)}</small></div><div><h3><span class="ccl" style="${cst(e.classe)}">${esc(e.classe)}</span> · ${esc(se?se.titre:e.activite)}</h3><p class="mut">${esc(lname(se?.lieu||e.lieu))}${showDate?' · '+esc(fd(ds)):''}</p>${se&&se.contenu?`<p>${esc(se.contenu)}</p>`:''}<div>${ev?`<span class="tag ev">Évaluation ${esc(ev.activite)}</span>`:''}${ext?`<span class="tag ${rain?'rain':'ext'}">${esc(rain?(isWet(w)?`Pluie ${w.pp} % : prévoir un repli`:'Pluie annoncée : prévoir un repli'):'Extérieur'+(w?` · ${w.t}° · pluie ${w.pp} %`:''))}</span>`:''}${!ext&&w?`<span class="tag">${esc(w.t+'°')}</span>`:''}${dp.length?`<span class="tag disp">${dp.length} dispensé${dp.length>1?'s':''}</span>`:''}</div>${(()=>{const pb=objFor(ds,e.classe,e.activite);return pb?`<p class="idea"><b>Objectifs (bilan du ${esc(fd(pb.date,{day:'numeric',month:'short'}))}) :</b> ${esc(pb.idees)}</p>`:''})()}</div><div class="btns">${(()=>{const bl=findBil(ds,e.classe,e.activite);return `<button class="edit ${bl?'done':''}" data-bil="${esc(ds)}" data-cl="${esc(e.classe)}" data-act="${esc(se?se.titre:e.activite)}" data-apsa="${esc(e.activite)}" data-ety="${se?'seance':'edt'}" data-eid="${esc(se?se.id:e.id)}">${bl?'Bilan fait':'Bilan'}</button>`})()}<button class="edit" data-ed="${se?'seance':'edt'}" data-id="${esc(se?se.id:e.id)}">${se?'Séance':'Modifier'}</button></div></div>`}
 function renderHero(){$('hdate').textContent=today.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
  const now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes());let nx=null;
  for(let i=0;i<14&&!nx;i++){const ds=iso(add(today,i));const s=slotsOn(ds).find(e=>i>0||e.fin>hm);if(s)nx={e:s,ds,i}}
@@ -356,18 +386,19 @@ function weekGrid(mon,idx){
  const cols=idx.map(i=>{const ds=iso(add(mon,i)),it=[],allday=[];
   slotsOn(ds).forEach(e=>{const se=S.seances.find(s=>s.date===ds&&s.classe===e.classe),ev=S.evals.find(v=>v.date===ds&&v.classe===e.classe),lid=se?.lieu||e.lieu,ext=isExt(lid),w=wxSlot(ds,e.debut,e.fin||e.debut),rain=ext&&(S.pluie[ds]||isWet(w)),dp=dispOn(ds,e.classe).length;
    const s=tm(e.debut),f=tm(e.fin);if(isNaN(s))return;
-   it.push({s,e:isNaN(f)||f<=s?s+1:f,c:'wb'+(ext?' ext':'')+(rain?' rain':'')+(ev?' ev':''),ed:se?'seance':'edt',id:se?se.id:e.id,
-    h:`<b>${esc(e.classe)}</b>${esc(se?se.titre:e.activite)}<small>${esc(e.debut)}${e.fin?'–'+esc(e.fin):''}</small><small>${esc(lname(lid))}</small>${ev?'<i>Éval</i>':''}${rain?'<i>Pluie</i>':''}${dp?`<i>${dp} disp.</i>`:''}`})});
+   const ob=objFor(ds,e.classe,e.activite),bl=findBil(ds,e.classe,e.activite);
+   it.push({s,e:isNaN(f)||f<=s?s+1:f,c:'wb',st:cst(e.classe),da:`data-bil="${esc(ds)}" data-cl="${esc(e.classe)}" data-act="${esc(se?se.titre:e.activite)}" data-apsa="${esc(e.activite)}" data-ety="${se?'seance':'edt'}" data-eid="${esc(se?se.id:e.id)}"`,
+    h:`<b>${esc(e.classe)}</b>${esc(se?se.titre:e.activite)}<small>${esc(e.debut)}${e.fin?'–'+esc(e.fin):''}</small><small>${esc(lname(lid))}</small>${bl?'<i class="ok">Bilan fait</i>':''}${ev?'<i class="ev">Éval</i>':''}${rain?'<i class="rain">Pluie</i>':ext?'<i>Ext.</i>':''}${dp?`<i>${dp} disp.</i>`:''}${ob?`<small class="obj">Objectif : ${esc(ob.idees)}</small>`:''}`})});
   S.reunions.filter(r=>r.date===ds).forEach(r=>{const s=tm(r.heure);if(isNaN(s)){allday.push(r);return}
-   it.push({s,e:s+1,c:'wb reu',ed:'reunion',id:r.id,h:`<b>${esc(r.titre)}</b><small>${esc(r.heure)}${r.lieu?' · '+esc(r.lieu):''}</small>`})});
+   it.push({s,e:s+1,c:'wb reu',st:'',da:`data-ed="reunion" data-id="${esc(r.id)}"`,h:`<b>${esc(r.titre)}</b><small>${esc(r.heure)}${r.lieu?' · '+esc(r.lieu):''}</small>`})});
   return{ds,it:lay(it),allday}});
  let h0=8,h1=17;cols.forEach(c=>c.it.forEach(x=>{h0=Math.min(h0,Math.floor(x.s));h1=Math.max(h1,Math.ceil(x.e))}));h1=Math.min(h1,24);
  const hrs=[];for(let h=h0;h<h1;h++)hrs.push(`<span style="top:calc(${h-h0}*var(--ph))">${h}h</span>`);
  return `<div class="wgrid" style="--n:${idx.length};--h:${h1-h0}"><div></div>${cols.map(c=>{const d=WX&&WX.D&&WX.D[c.ds],wet=S.pluie[c.ds]||(d&&d.pp>=60);
    return `<div class="wgh ${c.ds===T?'today':''}">${esc(fd(c.ds,{weekday:'short'}).replace('.',''))}<b>${esc(fd(c.ds,{day:'numeric'}))}</b>${d?`<small class="${wet?'rain':''}">${esc(Math.round(d.max)+'° · '+d.pp+' %')}</small>`:S.pluie[c.ds]?'<small class="rain">Pluie</small>':''}${c.allday.map(r=>`<button class="ad" data-ed="reunion" data-id="${esc(r.id)}">${esc(r.titre)}</button>`).join('')}</div>`}).join('')}
-  <div class="wax">${hrs.join('')}</div>${cols.map(c=>`<div class="wcol ${c.ds===T?'today':''}">${c.it.map(x=>`<button class="${x.c}" data-ed="${x.ed}" data-id="${esc(x.id)}" style="top:calc(${x.s-h0}*var(--ph) + 1px);height:calc(${x.e-x.s}*var(--ph) - 2px);left:calc(${x.l}*100%/${x.n} + 2px);width:calc(100%/${x.n} - 4px)">${x.h}</button>`).join('')}</div>`).join('')}</div>
-  <div class="wleg"><span style="--c:var(--track)">Couvert</span><span style="--c:#2e7d4f">Extérieur</span><span style="--c:var(--rain)">Pluie prévue</span><span style="--c:transparent;--s:inset 0 0 0 3px var(--bib)">Évaluation</span><span style="--c:var(--ink)">Événement</span></div>
-  <p class="note">Touchez un cours pour le modifier. Les bilans se font depuis « Aujourd'hui » ou la vue Liste.</p>`}
+  <div class="wax">${hrs.join('')}</div>${cols.map(c=>`<div class="wcol ${c.ds===T?'today':''}">${c.it.map(x=>`<button class="${x.c}" ${x.da} style="${x.st};top:calc(${x.s-h0}*var(--ph) + 1px);height:calc(${x.e-x.s}*var(--ph) - 2px);left:calc(${x.l}*100%/${x.n} + 2px);width:calc(100%/${x.n} - 4px)">${x.h}</button>`).join('')}</div>`).join('')}</div>
+  <div class="wleg"><b>Couleurs des classes :</b>${allCl().map(c=>`<button class="cchip" data-col="${esc(c)}" style="${cst(c)}">${esc(c)}</button>`).join('')}</div>
+  <p class="note">Touchez un cours pour rédiger son bilan et fixer les objectifs de la séance suivante. Touchez une classe ci-dessus pour changer sa couleur. Les événements sont en noir.</p>`}
 function renderSemaine(){const mon=add(today,(today.getDay()===0?1:today.getDay()===6?2:1-today.getDay())+wk*7);
  $('wtitle').textContent='Semaine du '+mon.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
  const idx=S.edt.some(e=>+e.jour===6)||S.reunions.some(r=>r.date===iso(add(mon,5)))?[0,1,2,3,4,5]:[0,1,2,3,4];
@@ -376,24 +407,24 @@ function renderSemaine(){const mon=add(today,(today.getDay()===0?1:today.getDay(
  $('days').innerHTML=idx.map(i=>{const ds=iso(add(mon,i));const sl=slotsOn(ds);const re=S.reunions.filter(r=>r.date===ds);
   return `<div class="day ${ds===T?'today':''}"><h3>${esc(fd(ds,{weekday:'long',day:'numeric'}))}${(()=>{const d=WX&&WX.D&&WX.D[ds];return d?` <span class="tag ${d.pp>=60||S.pluie[ds]?'rain':''}">${esc(Math.round(d.max)+'° · '+d.pp+' %')}</span>`:S.pluie[ds]?' <span class="tag rain">Pluie</span>':''})()}</h3>${sl.map(e=>coursRow(e,ds)).join('')}${re.map(r=>`<div class="row"><div class="t">${esc(r.heure)}</div><div><span class="tag reu">${esc(r.type||'Réunion')}</span><h3>${esc(r.titre)}</h3><p class="mut">${esc(r.lieu)}</p></div><button class="edit" data-ed="reunion" data-id="${esc(r.id)}">Voir</button></div>`).join('')}${!sl.length&&!re.length?'<p class="mut">Libre</p>':''}</div>`}).join('')}
  const ed=[...S.edt].sort((a,b)=>(a.jour+a.debut).localeCompare(b.jour+b.debut));
- $('edt-list').innerHTML=ed.length?ed.map(e=>`<div class="row"><div class="t">${esc(e.debut)}<small>${esc(DAYS[e.jour]||'')}</small></div><div><h3>${esc(e.classe)} · ${esc(e.activite)}</h3><p class="mut">${esc(e.debut)}–${esc(e.fin)} · ${esc(lname(e.lieu))}</p></div><button class="edit" data-ed="edt" data-id="${esc(e.id)}">Modifier</button></div>`).join(''):'<div class="empty">Ajoutez vos créneaux hebdomadaires.</div>'}
+ $('edt-list').innerHTML=ed.length?ed.map(e=>`<div class="row"><div class="t">${esc(e.debut)}<small>${esc(DAYS[e.jour]||'')}</small></div><div><h3><span class="ccl" style="${cst(e.classe)}">${esc(e.classe)}</span> · ${esc(e.activite)}</h3><p class="mut">${esc(e.debut)}–${esc(e.fin)} · ${esc(lname(e.lieu))}</p></div><button class="edit" data-ed="edt" data-id="${esc(e.id)}">Modifier</button></div>`).join(''):'<div class="empty">Ajoutez vos créneaux hebdomadaires.</div>'}
 let af='tout';
 function renderAgenda(){const F=[['tout','Tout'],['seance','Séances'],['eval','Évaluations'],['reunion','Événements'],['bilan','Bilans'],['passe','Passés']];
  $('afilt').innerHTML=F.map(([k,l])=>`<button class="chip ${af===k?'on':''}" data-af="${k}">${l}</button>`).join('');
  const q=$('asearch').value.trim().toLowerCase();
- let it=[...S.seances.map(s=>({ty:'seance',d:s.date,h:'',t:`${s.classe} · ${s.titre}`,s:[lname(s.lieu),s.contenu].filter(Boolean).join(' · '),id:s.id})),...S.evals.map(v=>({ty:'eval',d:v.date,h:'',t:`${v.classe} · ${v.activite}`,s:v.modalites,id:v.id})),...S.reunions.map(r=>({ty:'reunion',lab:r.type,d:r.date,h:r.heure,t:r.titre,s:[r.lieu,r.notes].filter(Boolean).join(' · '),id:r.id}))];
+ let it=[...S.seances.map(s=>({cl:s.classe,ty:'seance',d:s.date,h:'',t:`${s.classe} · ${s.titre}`,s:[lname(s.lieu),s.contenu].filter(Boolean).join(' · '),id:s.id})),...S.evals.map(v=>({cl:v.classe,ty:'eval',d:v.date,h:'',t:`${v.classe} · ${v.activite}`,s:v.modalites,id:v.id})),...S.reunions.map(r=>({ty:'reunion',lab:r.type,d:r.date,h:r.heure,t:r.titre,s:[r.lieu,r.notes].filter(Boolean).join(' · '),id:r.id}))];
  it=it.filter(x=>af==='passe'?x.d<T:x.d>=T&&(af==='tout'||x.ty===af));
  if(af==='bilan')it=S.bilans.map(b=>({ty:'bilan',d:b.date,h:'',t:`${b.classe} · ${b.activite||'Séance'}`,s:[b.bilan,b.idees&&'Idées : '+b.idees].filter(Boolean).join(' · '),id:b.id,cl:b.classe}));
  it=it.filter(x=>!q||(x.t+' '+x.s).toLowerCase().includes(q));
  it.sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h)*(af==='passe'?-1:1));
  if(af==='bilan')it.reverse();
  const L={seance:['','Séance'],eval:['ev','Évaluation'],reunion:['reu','Réunion'],bilan:['','Bilan']};
- $('alist').innerHTML=it.length?it.map(x=>`<div class="row"><div class="t">${esc(fd(x.d,{day:'numeric',month:'short'}))}<small>${esc(fd(x.d,{weekday:'short'}))}${x.h?' '+esc(x.h):''}</small></div><div><span class="tag ${L[x.ty][0]}">${esc(x.lab||L[x.ty][1])}</span><h3>${esc(x.t)}</h3>${x.s?`<p class="mut">${esc(x.s)}</p>`:''}</div>${x.ty==='bilan'?`<button class="edit done" data-bil="${esc(x.d)}" data-cl="${esc(x.cl)}" data-bid="${esc(x.id)}">Ouvrir</button>`:`<button class="edit" data-ed="${x.ty}" data-id="${esc(x.id)}">Modifier</button>`}</div>`).join(''):'<div class="empty">Aucun élément.</div>'}
+ $('alist').innerHTML=it.length?it.map(x=>`<div class="row"><div class="t">${esc(fd(x.d,{day:'numeric',month:'short'}))}<small>${esc(fd(x.d,{weekday:'short'}))}${x.h?' '+esc(x.h):''}</small></div><div>${x.cl?`<span class="tag ccl" style="${cst(x.cl)}">${esc(x.cl)}</span>`:''}<span class="tag ${L[x.ty][0]}">${esc(x.lab||L[x.ty][1])}</span><h3>${esc(x.t)}</h3>${x.s?`<p class="mut">${esc(x.s)}</p>`:''}</div>${x.ty==='bilan'?`<button class="edit done" data-bil="${esc(x.d)}" data-cl="${esc(x.cl)}" data-bid="${esc(x.id)}">Ouvrir</button>`:`<button class="edit" data-ed="${x.ty}" data-id="${esc(x.id)}">Modifier</button>`}</div>`).join(''):'<div class="empty">Aucun élément.</div>'}
 let df='';
 function renderClasses(){const cs=[...S.classes].sort((a,b)=>a.nom.localeCompare(b.nom,'fr',{numeric:true}));
  $('clist').innerHTML=cs.length?cs.map(c=>{const dp=S.dispenses.filter(d=>d.classe===c.nom&&d.debut<=T&&d.retour>T);
-  return `<details class="cls"><summary><b>${esc(c.nom)}</b><span class="mut">${c.eleves.length} élèves${dp.length?' · '+dp.length+' dispensé'+(dp.length>1?'s':''):''}</span></summary><ul>${c.eleves.map(e=>{const full=(e.prenom+' '+e.nom).trim();const d=S.dispenses.find(x=>x.classe===c.nom&&x.eleve===full&&x.retour>T);
-   return `<li><span>${esc(e.nom.toUpperCase())} ${esc(e.prenom)}</span>${d?`<span class="tag disp">Retour le ${esc(fd(d.retour,{day:'numeric',month:'short'}))}</span><button class="edit" data-ed="dispense" data-id="${esc(d.id)}">Voir</button>`:`<button class="edit" data-newd="${esc(full)}" data-cl="${esc(c.nom)}">+ Dispense</button>`}</li>`}).join('')}</ul>${dosBlock(c.nom)}<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="edit done" data-suivi="${esc(c.nom)}">Suivi des compétences</button><button class="edit" data-delc="${esc(c.nom)}">Supprimer la classe</button></p></details>`}).join(''):'<div class="empty">Importez vos listes d\'élèves au format CSV (export Pronote ou tableur) : une classe par fichier, ou un fichier avec une colonne « Classe ».</div>'}
+  return `<details class="cls" style="${cst(c.nom)}"><summary><b>${esc(c.nom)}</b><span class="mut">${c.eleves.length} élèves${dp.length?' · '+dp.length+' dispensé'+(dp.length>1?'s':''):''}</span></summary><ul>${c.eleves.map(e=>{const full=(e.prenom+' '+e.nom).trim();const d=S.dispenses.find(x=>x.classe===c.nom&&x.eleve===full&&x.retour>T);
+   return `<li><span>${esc(e.nom.toUpperCase())} ${esc(e.prenom)}</span>${d?`<span class="tag disp">Retour le ${esc(fd(d.retour,{day:'numeric',month:'short'}))}</span><button class="edit" data-ed="dispense" data-id="${esc(d.id)}">Voir</button>`:`<button class="edit" data-newd="${esc(full)}" data-cl="${esc(c.nom)}">+ Dispense</button>`}</li>`}).join('')}</ul>${dosBlock(c.nom)}<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="edit done" data-suivi="${esc(c.nom)}">Suivi des compétences</button><button class="edit" data-col="${esc(c.nom)}"><span class="sw"></span>Couleur</button><button class="edit" data-delc="${esc(c.nom)}">Supprimer la classe</button></p></details>`}).join(''):'<div class="empty">Importez vos listes d\'élèves au format CSV (export Pronote ou tableur) : une classe par fichier, ou un fichier avec une colonne « Classe ».</div>'}
 // import CSV
 let IMP=null;
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
@@ -424,7 +455,7 @@ function renderDisp(){renderClasses();const cls=[...new Set(S.dispenses.map(d=>d
  $('dlist').innerHTML=l.length?l.map(dRow).join(''):'<div class="empty">Aucun élève dispensé.</div>'}
 function renderLieux(){$('llist').innerHTML=S.lieux.length?S.lieux.map(l=>`<div class="lcard"><span class="tag ${l.type==='Extérieur'?'ext':''}" style="align-self:flex-start">${esc(l.type)}</span><h3>${esc(l.nom)}</h3>${l.adresse?`<a href="https://www.google.com/maps/search/${encodeURIComponent(l.adresse+' '+(S.ville||''))}" target="_blank" rel="noopener">${esc(l.adresse)}</a>`:''}${l.notes?`<p class="mut small" style="margin:0">${esc(l.notes)}</p>`:''}<p class="small" style="margin:0">${S.edt.filter(e=>e.lieu===l.id).map(e=>esc(DAYS[e.jour].slice(0,3)+' '+e.debut+' '+e.classe)).join(' · ')}</p><button class="edit" data-ed="lieu" data-id="${esc(l.id)}">Modifier</button></div>`).join(''):'<div class="empty">Ajoutez vos installations.</div>';
  $('villecur').textContent=S.geo&&S.geo.nom?S.geo.nom+(S.geo.info?' ('+S.geo.info+')':''):S.ville?S.ville:'Aucune localisation choisie : la météo est désactivée.'}
-function render(){renderHero();renderJour();renderSemaine();renderAgenda();renderDisp();renderLieux()}
+function render(){ensureColors();renderHero();renderJour();renderSemaine();renderAgenda();renderDisp();renderLieux()}
 // bilans de séance
 const LV=['','MI','MF','MS','TBM'],LVN=['','Maîtrise insuffisante','Maîtrise fragile','Maîtrise satisfaisante','Très bonne maîtrise'];
 const ETY=['Réunion','Conseil de classe','Sortie scolaire','Compétition / UNSS','Rencontre parents-professeurs','Formation','Autre'];
@@ -432,18 +463,21 @@ const DEFC=["S'engager dans l'effort","Respecter les règles et la sécurité","
 const eleves=cl=>(S.classes.find(c=>c.nom===cl)?.eleves||[]).map(e=>(e.prenom+' '+e.nom).trim());
 const micSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 let B=null,bc=0,DICT=null,dictTa=null;
-function openBilan(ds,cl,act,id){const ex=id?S.bilans.find(b=>b.id===id):S.bilans.find(b=>b.date===ds&&b.classe===cl);
- B=ex?JSON.parse(JSON.stringify(ex)):{date:ds,classe:cl,activite:act||'',bilan:'',idees:'',comps:[...(S.comps[cl]||DEFC)],niv:{}};B._ex=ex?ex.id:null;bc=0;drawBilan();$('bdlg').showModal()}
+function openBilan(ds,cl,act,id,apsa,ety,eid){const ex=id?S.bilans.find(b=>b.id===id):findBil(ds,cl,apsa);
+ B=ex?JSON.parse(JSON.stringify(ex)):{date:ds,classe:cl,activite:act||'',apsa:apsa||act||'',bilan:'',idees:'',comps:[...(S.comps[cl]||DEFC)],niv:{}};B._ex=ex?ex.id:null;
+ if(!B.apsa&&apsa)B.apsa=apsa;B._ety=ety||'';B._eid=eid||'';bc=0;drawBilan();$('bdlg').showModal()}
 function micBtn(t){return DICT?`<button type="button" class="mic" data-mic="${t}">${micSvg}<span>Dicter</span></button>`:''}
 function drawBilan(){const el=eleves(B.classe),c=B.comps[bc];const n=c?(B.niv[c]||{}):{};
  const cnt=[0,0,0,0,0];el.forEach(x=>cnt[n[x]||0]++);
- $('bin').innerHTML=`<div><h2>Bilan · ${esc(B.classe)}</h2><p class="mut" style="margin:4px 0 0">${esc(fd(B.date,{weekday:'long',day:'numeric',month:'long'}))}${B.activite?' · '+esc(B.activite):''}</p></div>
+ const rec=B.apsa?objFor(B.date,B.classe,B.apsa):null,nx=B.apsa?nextOcc(B.classe,B.apsa,B.date):null;
+ $('bin').innerHTML=`<div><h2>Bilan · <span class="ccl" style="${cst(B.classe)}">${esc(B.classe)}</span></h2><p class="mut" style="margin:4px 0 0">${esc(fd(B.date,{weekday:'long',day:'numeric',month:'long'}))}${B.activite?' · '+esc(B.activite):''}${B.apsa&&!same(B.apsa,B.activite)?' ('+esc(B.apsa)+')':''}</p>${B._ety?`<p style="margin:8px 0 0"><button type="button" class="edit" id="b-edit">${B._ety==='seance'?'Modifier la séance':'Modifier le créneau'}</button></p>`:''}</div>
+ ${rec?`<p class="idea" style="margin:0"><b>Objectifs fixés au bilan du ${esc(fd(rec.date,{day:'numeric',month:'long'}))} :</b> ${esc(rec.idees)}</p>`:''}
  <div><div class="tah"><h3>Bilan de classe</h3>${micBtn('bilan')}</div><textarea id="b-bilan" placeholder="Climat, engagement, ce qui a fonctionné ou non…">${esc(B.bilan)}</textarea><p class="partial" data-p="bilan"></p></div>
  <div><h3>Suivi des compétences</h3><div class="chips">${B.comps.map((x,i)=>`<button type="button" class="chip ${i===bc?'on':''}" data-bc="${i}">${esc(x)}</button>`).join('')}</div>
   <div class="compadd"><input id="b-newc" placeholder="Ajouter une compétence ou un attendu"><button type="button" class="edit" id="b-addc">Ajouter</button></div>
   ${c?`${el.length?`<div class="bar" aria-hidden="true">${[1,2,3,4].map(i=>`<span class="lvl l${i}" style="width:${cnt[i]/el.length*100}%;padding:0;min-width:0;border-radius:0"></span>`).join('')}</div><p class="small mut" style="margin:0 0 6px">${[1,2,3,4].map(i=>LV[i]+' '+cnt[i]).join(' · ')} · non évalués ${cnt[0]}</p>`+el.map(x=>`<div class="lv"><span>${esc(x)}</span><div class="seg">${[1,2,3,4].map(i=>`<button type="button" class="l${i}" aria-pressed="${n[x]===i}" title="${LVN[i]}" data-lv="${i}" data-el="${esc(x)}">${LV[i]}</button>`).join('')}</div></div>`).join(''):'<div class="empty">Importez la liste de cette classe (onglet Élèves) pour évaluer chaque élève.</div>'}
   <p><button type="button" class="ghost" id="b-delc">Retirer « ${esc(c)} »</button></p>`:''}</div>
- <div><div class="tah"><h3>Idées pour la séance suivante</h3>${micBtn('idees')}</div><textarea id="b-idees" placeholder="Situations à reprendre, groupes à changer, matériel à prévoir…">${esc(B.idees)}</textarea><p class="partial" data-p="idees"></p>${DICT?'':'<p class="note">Pour dicter sur téléphone, utilisez la touche micro de votre clavier.</p>'}</div>
+ <div><div class="tah"><h3>Objectifs pour la séance suivante</h3>${micBtn('idees')}</div><p class="small mut" style="margin:0 0 6px">${nx?`Ils s'afficheront sur le prochain cours de ${esc(B.classe)} en ${esc(B.apsa)} : ${esc(fd(nx,{weekday:'long',day:'numeric',month:'long'}))}.`:B.apsa?`Ils s'afficheront sur le prochain cours de ${esc(B.classe)} en ${esc(B.apsa)} dès qu'il sera dans l'emploi du temps.`:''}</p><textarea id="b-idees" placeholder="ex. Travailler le service court, varier les trajectoires…">${esc(B.idees)}</textarea><p class="partial" data-p="idees"></p>${DICT?'':'<p class="note">Pour dicter sur téléphone, utilisez la touche micro de votre clavier.</p>'}</div>
  <div class="dbtn">${B._ex?'<button type="button" class="del" id="b-del">Supprimer</button>':'<span></span>'}<span style="display:flex;gap:8px"><button type="button" class="ghost" id="b-can">Fermer</button><button type="button" class="add" id="b-ok">Enregistrer</button></span></div>`;
  const keep=()=>{B.bilan=$('b-bilan').value;B.idees=$('b-idees').value};
  $('bin').onclick=e=>{const b=e.target.closest('button');if(!b)return;
@@ -453,8 +487,9 @@ function drawBilan(){const el=eleves(B.classe),c=B.comps[bc];const n=c?(B.niv[c]
   else if(b.id==='b-delc'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer : retirer cette compétence';return}keep();delete B.niv[B.comps[bc]];B.comps.splice(bc,1);bc=0;drawBilan()}
   else if(b.dataset.mic)toggleMic(b);
   else if(b.id==='b-can'){stopMic();$('bdlg').close()}
+  else if(b.id==='b-edit'){stopMic();$('bdlg').close();openForm(B._ety,B._eid)}
   else if(b.id==='b-del'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer la suppression';return}stopMic();S.bilans=S.bilans.filter(x=>x.id!==B._ex);$('bdlg').close();save()}
-  else if(b.id==='b-ok'){stopMic();keep();const o={...B};const id=o._ex||'b'+Date.now().toString(36);delete o._ex;o.id=id;S.bilans=S.bilans.filter(x=>x.id!==id);S.bilans.push(o);S.comps[o.classe]=[...o.comps];$('bdlg').close();save()}}}
+  else if(b.id==='b-ok'){stopMic();keep();const o={...B};const id=o._ex||'b'+Date.now().toString(36);delete o._ex;delete o._ety;delete o._eid;o.id=id;S.bilans=S.bilans.filter(x=>x.id!==id);S.bilans.push(o);S.comps[o.classe]=[...o.comps];$('bdlg').close();save()}}}
 function toggleMic(b){if(!DICT)return;if(dictTa===b.dataset.mic){DICT.stop().catch(()=>{});return}
  if(dictTa)DICT.stop().catch(()=>{});dictTa=b.dataset.mic;DICT.start().catch(err=>{dictTa=null;drawMic();if(err&&err.code==='not_granted'){DICT=null;const y=$('bdlg').scrollTop;B.bilan=$('b-bilan').value;B.idees=$('b-idees').value;drawBilan();$('bdlg').scrollTop=y}});drawMic()}
 function stopMic(){if(DICT&&dictTa){DICT.stop().catch(()=>{});dictTa=null}}
@@ -572,7 +607,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.wv){WV=b.dataset.wv;try{localStorage.setItem('eps-wview',WV)}catch(err){}renderSemaine()}
  else if(b.dataset.new)openForm(b.dataset.new);
  else if(b.dataset.ed)openForm(b.dataset.ed,b.dataset.id);
- else if(b.dataset.bil)openBilan(b.dataset.bil,b.dataset.cl,b.dataset.act,b.dataset.bid);
+ else if(b.dataset.bil)openBilan(b.dataset.bil,b.dataset.cl,b.dataset.act,b.dataset.bid,b.dataset.apsa,b.dataset.ety,b.dataset.eid);
+ else if(b.dataset.col)openColor(b.dataset.col);
  else if(b.dataset.suivi)openSuivi(b.dataset.suivi);
  else if(b.dataset.dos)openDossier(b.dataset.dos);
  else if(b.dataset.newdos!==undefined)newDossier(b.dataset.newdos,b.dataset.a);
