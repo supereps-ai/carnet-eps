@@ -94,24 +94,27 @@ main{padding:22px 0 10px}
 .wpar.p{background:var(--ink);color:var(--bg)}
 .nav2{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
 .days{display:grid;gap:14px}
-.wgrid{display:grid;grid-template-columns:30px repeat(var(--n),minmax(0,1fr));gap:0 4px;--ph:54px}
-@media(min-width:700px){.wgrid{--ph:66px;grid-template-columns:40px repeat(var(--n),minmax(0,1fr));gap:0 8px}}
-.wgh{text-align:center;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:15px;line-height:1.1;padding:2px 0 6px;text-transform:capitalize}
-.wgh b{display:block;font-size:24px}
+.wgrid{display:grid;grid-template-columns:24px repeat(var(--n),minmax(0,1fr));gap:0 3px;--ph:76px;margin-inline:-8px}
+@media(min-width:700px){.wgrid{--ph:88px;grid-template-columns:44px repeat(var(--n),minmax(0,1fr));gap:0 8px;margin-inline:0}}
+.wgh{text-align:center;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:17px;line-height:1.1;padding:2px 0 6px;text-transform:capitalize}
+.wgh b{display:block;font-size:28px}
 .wgh.today{color:var(--track)}
-.wgh small{display:block;font-family:Barlow,sans-serif;font-size:11px;font-weight:600;color:var(--mut);margin-top:2px}
+.wgh small{display:block;font-family:Barlow,sans-serif;font-size:12px;font-weight:600;color:var(--mut);margin-top:2px}
 .wgh small.rain{color:var(--rain)}
 .wgh .ad{display:block;width:100%;margin-top:3px;border:0;border-radius:5px;background:var(--ink);color:var(--bg);font:600 11px/1.2 Barlow,sans-serif;padding:3px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wax,.wcol{position:relative;height:calc(var(--h)*var(--ph))}
-.wax span{position:absolute;right:2px;font-size:12px;font-weight:700;color:var(--mut);line-height:1;margin-top:2px}
+.wax span{position:absolute;right:2px;font-size:13px;font-weight:700;color:var(--mut);line-height:1;margin-top:2px}
 .wcol{background:var(--card) repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px var(--ph));border-radius:8px}
 .wcol.today{box-shadow:inset 0 0 0 2px var(--track)}
-.wb{position:absolute;border:0;border-radius:6px;padding:3px 4px;overflow:hidden;text-align:left;background:var(--cc,var(--track));color:var(--ci,#fff);font:500 12px/1.2 Barlow,sans-serif;display:block}
-.wb b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:16px;line-height:1.05}
-.wb small{display:block;font-size:11px;opacity:.92;margin-top:1px}
-.wb i{display:inline-block;font-style:normal;font-weight:700;font-size:10px;background:rgba(0,0,0,.28);color:#fff;border-radius:4px;padding:0 4px;margin:2px 2px 0 0}
+.wb{position:absolute;border:0;border-radius:7px;padding:4px 5px;hyphens:auto;display:flex!important;flex-direction:column;justify-content:flex-start;align-items:flex-start;overflow:hidden;text-align:left;background:var(--cc,var(--track));color:var(--ci,#fff);font:500 14px/1.2 Barlow,sans-serif;display:block}
+.wb b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:20px;line-height:1.05;margin-bottom:1px}
+.wb small{display:block;font-size:12px;opacity:.92;margin-top:2px}
+@media(max-width:699px){.wb .loc{display:none}}
+.wb.reu b{font-size:16px}
+.wb.nar{padding:3px;font-size:11px}.wb.nar b{font-size:14px}.wb.nar small,.wb.nar i,.wb.nar .act{display:none}
+.wb i{display:inline-block;font-style:normal;font-weight:700;font-size:11px;background:rgba(0,0,0,.28);color:#fff;border-radius:4px;padding:0 4px;margin:2px 2px 0 0}
 .wb i.ev{background:#1b1714;color:var(--bib)}.wb i.rain{background:#1f5fbf}.wb i.ok{background:#fff;color:#1b1714}.wb .obj{font-weight:700;opacity:1;margin-top:3px}.wb.reu{background:var(--ink);color:var(--bg)}
-@media(min-width:700px){.wb{font-size:13px;padding:5px 6px}.wb b{font-size:18px}.wb small{font-size:12px}}
+@media(min-width:700px){.wb{font-size:16px;padding:6px 8px}.wb b{font-size:23px}.wb small{font-size:14px}.wb i{font-size:12px;padding:1px 6px}.wgh{font-size:19px}.wgh b{font-size:32px}.wgh small{font-size:14px}.wax span{font-size:15px}}
 .wleg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-size:15px}
 .wleg span{display:inline-flex;align-items:center;gap:6px}.wleg span::before{content:"";width:14px;height:14px;border-radius:4px;background:var(--c);box-shadow:var(--s,none)}
 @media(min-width:900px){.days{grid-template-columns:repeat(5,minmax(0,1fr))}.days .row{grid-template-columns:minmax(0,1fr) auto}.days .row .t{font-size:19px}}
@@ -389,7 +392,7 @@ function weekGrid(mon,idx){
    const s=tm(e.debut),f=tm(e.fin);if(isNaN(s))return;
    const ob=objFor(ds,e.classe,e.activite),bl=findBil(ds,e.classe,e.activite);
    it.push({s,e:isNaN(f)||f<=s?s+1:f,c:'wb',st:cst(e.classe),da:`data-bil="${esc(ds)}" data-cl="${esc(e.classe)}" data-act="${esc(se?se.titre:e.activite)}" data-apsa="${esc(e.activite)}" data-ety="${se?'seance':'edt'}" data-eid="${esc(se?se.id:e.id)}"`,
-    h:`<b>${esc(e.classe)}</b>${esc(se?se.titre:e.activite)}<small>${esc(e.debut)}${e.fin?'–'+esc(e.fin):''}</small><small>${esc(lname(lid))}</small>${bl?'<i class="ok">Bilan fait</i>':''}${ev?'<i class="ev">Éval</i>':''}${rain?'<i class="rain">Pluie</i>':ext?'<i>Ext.</i>':''}${dp?`<i>${dp} disp.</i>`:''}${ob?`<small class="obj">Objectif : ${esc(ob.idees)}</small>`:''}`})});
+    h:`<b>${esc(e.classe)}</b><span class="act">${esc(se?se.titre:e.activite)}</span>${ob?`<small class="obj">Objectif : ${esc(ob.idees)}</small>`:''}<small>${esc(e.debut)}${e.fin?'–'+esc(e.fin):''}</small><small class="loc">${esc(lname(lid))}</small>${bl?'<i class="ok">Bilan fait</i>':''}${ev?'<i class="ev">Éval</i>':''}${rain?'<i class="rain">Pluie</i>':ext?'<i>Ext.</i>':''}${dp?`<i>${dp} disp.</i>`:''}`})});
   S.reunions.filter(r=>r.date===ds).forEach(r=>{const s=tm(r.heure);if(isNaN(s)){allday.push(r);return}
    it.push({s,e:s+1,c:'wb reu',st:'',da:`data-ed="reunion" data-id="${esc(r.id)}"`,h:`<b>${esc(r.titre)}</b><small>${esc(r.heure)}${r.lieu?' · '+esc(r.lieu):''}</small>`})});
   return{ds,it:lay(it),allday}});
@@ -397,7 +400,7 @@ function weekGrid(mon,idx){
  const hrs=[];for(let h=h0;h<h1;h++)hrs.push(`<span style="top:calc(${h-h0}*var(--ph))">${h}h</span>`);
  return `<div class="wgrid" style="--n:${idx.length};--h:${h1-h0}"><div></div>${cols.map(c=>{const d=WX&&WX.D&&WX.D[c.ds],wet=S.pluie[c.ds]||(d&&d.pp>=60);
    return `<div class="wgh ${c.ds===T?'today':''}">${esc(fd(c.ds,{weekday:'short'}).replace('.',''))}<b>${esc(fd(c.ds,{day:'numeric'}))}</b>${d?`<small class="${wet?'rain':''}">${esc(Math.round(d.max)+'° · '+d.pp+' %')}</small>`:S.pluie[c.ds]?'<small class="rain">Pluie</small>':''}${c.allday.map(r=>`<button class="ad" data-ed="reunion" data-id="${esc(r.id)}">${esc(r.titre)}</button>`).join('')}</div>`}).join('')}
-  <div class="wax">${hrs.join('')}</div>${cols.map(c=>`<div class="wcol ${c.ds===T?'today':''}">${c.it.map(x=>`<button class="${x.c}" ${x.da} style="${x.st};top:calc(${x.s-h0}*var(--ph) + 1px);height:calc(${x.e-x.s}*var(--ph) - 2px);left:calc(${x.l}*100%/${x.n} + 2px);width:calc(100%/${x.n} - 4px)">${x.h}</button>`).join('')}</div>`).join('')}</div>
+  <div class="wax">${hrs.join('')}</div>${cols.map(c=>`<div class="wcol ${c.ds===T?'today':''}">${c.it.map(x=>`<button class="${x.c}${x.n>1?' nar':''}" ${x.da} style="${x.st};top:calc(${x.s-h0}*var(--ph) + 1px);height:calc(${x.e-x.s}*var(--ph) - 2px);left:calc(${x.l}*100%/${x.n} + 2px);width:calc(100%/${x.n} - 4px)">${x.h}</button>`).join('')}</div>`).join('')}</div>
   <div class="wleg"><b>Couleurs des classes :</b>${allCl().map(c=>`<button class="cchip" data-col="${esc(c)}" style="${cst(c)}">${esc(c)}</button>`).join('')}</div>
   <p class="note">Touchez un cours pour rédiger son bilan et fixer les objectifs de la séance suivante. Touchez une classe ci-dessus pour changer sa couleur. Les événements sont en noir.</p>`}
 function renderSemaine(){const mon=add(today,(today.getDay()===0?1:today.getDay()===6?2:1-today.getDay())+wk*7);
