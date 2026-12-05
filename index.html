@@ -38,7 +38,9 @@ button{cursor:pointer}
 .hero .wrap{position:relative}
 .htop{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
 .sync{font-size:13px;background:rgba(0,0,0,.18);padding:4px 10px;border-radius:99px;white-space:nowrap}
-.hdate{font-size:clamp(40px,11vw,64px);margin-top:14px}.hdate::first-letter{text-transform:uppercase}
+.hrow{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;margin-top:14px}
+.hdate{font-size:clamp(40px,11vw,64px)}
+.hclock{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(30px,8vw,44px);line-height:1;opacity:.9;font-variant-numeric:tabular-nums}.hdate::first-letter{text-transform:uppercase}
 .next{margin-top:14px;display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
 .next .num{font-size:clamp(56px,17vw,96px);letter-spacing:-.01em;background:#fff;color:var(--track);padding:6px 14px 2px;border-radius:10px}
 .next .lbl{font-size:18px;line-height:1.3;max-width:34ch}
@@ -51,7 +53,7 @@ button{cursor:pointer}
 <header class="hero" data-app>
  <div class="wrap">
   <div class="htop"><span>Mon carnet EPS</span><span class="sync" id="sync">Sur ce téléphone</span></div>
-  <h1 class="hdate" id="hdate"></h1>
+  <div class="hrow"><h1 class="hdate" id="hdate"></h1><span class="hclock" id="clock"></span></div>
   <div class="next" id="next"></div>
   <div class="wx" id="wx"></div>
  </div>
@@ -295,7 +297,7 @@ const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
-const today=new Date();today.setHours(0,0,0,0);const T=iso(today);
+let today=new Date();today.setHours(0,0,0,0);let T=iso(today);
 const fd=(s,o={weekday:'short',day:'numeric',month:'short'})=>pd(s).toLocaleDateString('fr-FR',o);
 const lieu=id=>S.lieux.find(l=>l.id===id);
 const lname=id=>lieu(id)?.nom||id||'';
@@ -328,7 +330,7 @@ function coursRow(e,ds,showDate){const se=S.seances.find(s=>s.date===ds&&s.class
 function renderHero(){$('hdate').textContent=today.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
  const now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes());let nx=null;
  for(let i=0;i<14&&!nx;i++){const ds=iso(add(today,i));const s=slotsOn(ds).find(e=>i>0||e.fin>hm);if(s)nx={e:s,ds,i}}
- $('next').innerHTML=nx?`<span class="num">${esc(nx.e.debut)}</span><span class="lbl">${nx.i===0?'Prochain cours aujourd\'hui':esc('Prochain cours '+(nx.i===1?'demain':fd(nx.ds,{weekday:'long',day:'numeric'})))}<b>${esc(nx.e.classe)} · ${esc(nx.e.activite)}</b>${esc(lname(nx.e.lieu))}</span>`:'<span class="lbl">Aucun cours prévu dans les deux semaines.</span>';
+ $('next').innerHTML=nx?`<span class="num">${esc(nx.e.debut)}</span><span class="lbl">${nx.i===0?(nx.e.debut<=hm?esc('En cours jusqu\'à '+nx.e.fin):'Prochain cours aujourd\'hui'):esc('Prochain cours '+(nx.i===1?'demain':fd(nx.ds,{weekday:'long',day:'numeric'})))}<b>${esc(nx.e.classe)} · ${esc(nx.e.activite)}</b>${esc(lname(nx.e.lieu))}</span>`:'<span class="lbl">Aucun cours prévu dans les deux semaines.</span>';
  const ds=nx?nx.ds:T,on=!!S.pluie[ds],v=S.ville||'',w=nx?wxSlot(nx.ds,nx.e.debut,nx.e.fin||nx.e.debut):null,dd=WX&&WX.D&&WX.D[ds];
  $('wx').innerHTML=`<button class="pill ${on?'on':''}" id="rain" data-d="${ds}">${drop}${on?'Pluie annoncée':'Pluie ?'} · ${esc(ds===T?'aujourd\'hui':fd(ds,{weekday:'long'}))}</button><button class="pill" data-loc="">${pin}${esc(S.geo&&S.geo.nom||S.ville||'Choisir ma ville')}</button>${w?`<span class="pill on">${esc(w.t+'° · pluie '+w.pp+' %'+(w.mm?' · '+w.mm+' mm':''))} pendant le cours</span>`:dd?`<span class="pill on">${esc(Math.round(dd.min)+'° / '+Math.round(dd.max)+'° · pluie '+dd.pp+' %')}</span>`:''}${WX&&WX.err&&!S.geo?`<button class="pill" data-loc="">${esc(v+' : commune introuvable, changer')}</button>`:''}`;
  $('rain').onclick=e=>{const d=e.currentTarget.dataset.d;if(S.pluie[d])delete S.pluie[d];else S.pluie[d]=true;save()}}
@@ -638,6 +640,14 @@ function webDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecogni
    try{rec.start()}catch(err){rej(err)}})},
   stop(){return new Promise(res=>{if(!rec)return res();const x=rec;x.addEventListener('end',()=>res());x.stop()})}}}
 render();
+// date et heure du téléphone, mises à jour en continu
+let lastMin='';
+function tick(){const n=new Date(),d=new Date(n);d.setHours(0,0,0,0);const hm=pad(n.getHours())+':'+pad(n.getMinutes());
+ $('clock').textContent=hm;
+ if(iso(d)!==T){today=d;T=iso(d);wk=0;lastMin=hm;render();loadWx()}
+ else if(hm!==lastMin){lastMin=hm;renderHero()}}
+tick();setInterval(tick,10000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});addEventListener('focus',tick);addEventListener('pageshow',tick);
 {const d=webDict();if(d)initDict(d)}
 bkInfo();
 const net=()=>{$('sync').textContent=navigator.onLine?'Sur ce téléphone':'Hors ligne'};addEventListener('online',()=>{net();loadWx()});addEventListener('offline',net);net();
