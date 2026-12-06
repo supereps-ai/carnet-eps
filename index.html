@@ -484,8 +484,8 @@ function renderAgenda(){
 let df='';
 function renderClasses(){const cs=[...S.classes].sort((a,b)=>a.nom.localeCompare(b.nom,'fr',{numeric:true}));
  $('clist').innerHTML=cs.length?cs.map(c=>{const dp=S.dispenses.filter(d=>d.classe===c.nom&&d.debut<=T&&d.retour>T);
-  return `<details class="cls" style="${cst(c.nom)}"><summary><b>${esc(c.nom)}</b><span class="mut">${c.eleves.length} élèves${dp.length?' · '+dp.length+' dispensé'+(dp.length>1?'s':''):''}</span></summary><ul>${c.eleves.map(e=>{const full=(e.prenom+' '+e.nom).trim();const d=S.dispenses.find(x=>x.classe===c.nom&&x.eleve===full&&x.retour>T);
-   return `<li><span>${esc(e.nom.toUpperCase())} ${esc(e.prenom)}</span>${d?`<span class="tag disp">Retour le ${esc(fd(d.retour,{day:'numeric',month:'short'}))}</span><button class="edit" data-ed="dispense" data-id="${esc(d.id)}">Voir</button>`:`<button class="edit" data-newd="${esc(full)}" data-cl="${esc(c.nom)}">+ Dispense</button>`}</li>`}).join('')}</ul>${dosBlock(c.nom)}<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="edit done" data-suivi="${esc(c.nom)}">Suivi des compétences</button><button class="edit" data-col="${esc(c.nom)}"><span class="sw"></span>Couleur</button><button class="edit" data-delc="${esc(c.nom)}">Supprimer la classe</button></p></details>`}).join(''):'<div class="empty">Importez vos listes d\'élèves au format CSV (export Pronote ou tableur) : une classe par fichier, ou un fichier avec une colonne « Classe ».</div>'}
+  return `<details class="cls" style="${cst(c.nom)}"><summary><b>${esc(c.nom)}</b><span class="mut">${edtCl().length&&!edtCl().includes(c.nom)?'<span class="tag rain" style="margin:0 6px 0 0">Non reliée</span>':''}${c.eleves.length} élève${c.eleves.length>1?'s':''}${dp.length?' · '+dp.length+' dispensé'+(dp.length>1?'s':''):''}</span></summary><ul>${c.eleves.map(e=>{const full=(e.prenom+' '+e.nom).trim();const d=S.dispenses.find(x=>x.classe===c.nom&&x.eleve===full&&x.retour>T);
+   return `<li><span>${esc(e.nom.toUpperCase())} ${esc(e.prenom)}</span>${d?`<span class="tag disp">Retour le ${esc(fd(d.retour,{day:'numeric',month:'short'}))}</span><button class="edit" data-ed="dispense" data-id="${esc(d.id)}">Voir</button>`:`<button class="edit" data-newd="${esc(full)}" data-cl="${esc(c.nom)}">+ Dispense</button>`}</li>`}).join('')}</ul>${dosBlock(c.nom)}<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="edit done" data-suivi="${esc(c.nom)}">Suivi des compétences</button><button class="edit" data-col="${esc(c.nom)}"><span class="sw"></span>Couleur</button>${edtCl().includes(c.nom)?'':`<button class="edit" data-link="${esc(c.nom)}">Relier à l'emploi du temps</button>`}<button class="edit" data-delc="${esc(c.nom)}">Supprimer la classe</button></p></details>`}).join(''):'<div class="empty">Importez vos listes d\'élèves au format CSV (export Pronote ou tableur) : une classe par fichier, ou un fichier avec une colonne « Classe ».</div>'}
 // import CSV
 let IMP=null;
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
@@ -502,9 +502,12 @@ function buildImport(rows,fname){const h=rows[0].map(norm);const find=(...k)=>h.
  IMP={list,hasC:iC>=0,def:fname.replace(/\.[^.]+$/,'')};renderImport()}
 function renderImport(){if(!IMP){$('impbox').innerHTML='';return}
  const groups={};IMP.list.forEach(e=>{const c=IMP.hasC&&e.classe?e.classe:'';(groups[c]=groups[c]||[]).push(e)});
- $('impbox').innerHTML=`<div class="imp-prev"><h3>${IMP.list.length} élèves trouvés</h3>${IMP.hasC?`<p>${Object.entries(groups).map(([c,l])=>esc((c||'Sans classe')+' : '+l.length)).join(' · ')}</p>`:`<label for="impcl">Nom de la classe</label><input class="search" id="impcl" value="${esc(IMP.def)}">`}<p class="mut small">Aperçu : ${esc(IMP.list.slice(0,4).map(e=>e.prenom+' '+e.nom).join(', '))}${IMP.list.length>4?'…':''}</p><p class="mut small">Une classe déjà présente sera remplacée par la nouvelle liste.</p><div style="display:flex;gap:8px"><button class="add" id="impok">Importer</button><button class="ghost" id="impno">Annuler</button></div></div>`;
+ $('impbox').innerHTML=`<div class="imp-prev"><h3>${IMP.list.length} élèves trouvés</h3>${IMP.hasC?`<p>${Object.entries(groups).map(([c,l])=>esc((c||'Sans classe')+' : '+l.length)).join(' · ')}</p>`:(()=>{const ed=edtCl();if(!ed.length)return `<label for="impcl">Nom de la classe</label><input class="search" id="impcl" value="${esc(IMP.def)}">`;
+   const k=clsKey(IMP.def),g=ed.find(n=>clsKey(n)===k)||ed.find(n=>k.includes(clsKey(n)))||ed.find(n=>{const w=clsKey(n).split(' ');return w.length>1&&w.every(x=>k.split(' ').includes(x))})||'';
+   return `<label for="impsel">Classe de l'emploi du temps</label><select id="impsel"><option value="">Choisir la classe…</option>${ed.map(n=>`<option ${n===g?'selected':''}>${esc(n)}</option>`).join('')}<option value="__autre">Autre (nouvelle classe)</option></select><input class="search" id="impcl" value="${esc(IMP.def)}" placeholder="Nom de la classe" hidden>`})()}<p class="mut small">Aperçu : ${esc(IMP.list.slice(0,4).map(e=>e.prenom+' '+e.nom).join(', '))}${IMP.list.length>4?'…':''}</p><p class="mut small">Une classe déjà présente sera remplacée par la nouvelle liste.</p><div style="display:flex;gap:8px"><button class="add" id="impok">Importer</button><button class="ghost" id="impno">Annuler</button></div></div>`;
  $('impno').onclick=()=>{IMP=null;renderImport()};
- $('impok').onclick=()=>{const g={};IMP.list.forEach(e=>{const c=(IMP.hasC&&e.classe)?e.classe:($('impcl')?.value.trim()||IMP.def);(g[c]=g[c]||[]).push({nom:e.nom,prenom:e.prenom})});
+ if($('impsel'))$('impsel').onchange=()=>{$('impcl').hidden=$('impsel').value!=='__autre'};
+ $('impok').onclick=()=>{if($('impsel')&&!$('impsel').value){$('impsel').focus();$('impsel').style.outline='3px solid var(--track)';return}const g={};IMP.list.forEach(e=>{const sv=$('impsel')?.value;const c=(IMP.hasC&&e.classe)?e.classe:(sv&&sv!=='__autre'?sv:($('impcl')?.value.trim()||IMP.def));(g[c]=g[c]||[]).push({nom:e.nom,prenom:e.prenom})});
   for(const[c,l]of Object.entries(g)){l.sort((a,b)=>(a.nom+a.prenom).localeCompare(b.nom+b.prenom,'fr'));S.classes=S.classes.filter(x=>x.nom!==c);S.classes.push({nom:c,eleves:l})}
   IMP=null;renderImport();save()}}
 $('csv').onchange=async e=>{const f=e.target.files[0];if(!f)return;const buf=await f.arrayBuffer();let txt;
@@ -531,7 +534,20 @@ function renderTodo(){const box=$('todo');if(!box)return;const l=S.todo.find(x=>
  if(keepV)$('td-in').value=keepV;if(foc)$('td-in').focus();if(TNEW)$('td-nl').focus()}
 function tdAdd(txt){const l=S.todo.find(x=>x.id===TL);if(!l)return;const parts=String(txt).split(/\n|;/).map(x=>x.trim()).filter(Boolean);
  parts.forEach(t=>l.items.push({id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:t[0].toUpperCase()+t.slice(1),done:false}));if(parts.length)save()}
-function render(){ensureColors();renderTodo();renderHero();renderJour();renderSemaine();renderAgenda();renderDisp();renderLieux()}
+const clsKey=s=>norm(s).replace(/[^a-z0-9]+/g,' ').replace(/(\d)\s*(eme|e|em|ieme)\b/g,'$1 ').replace(/\s+/g,' ').trim();
+const edtCl=()=>[...new Set(S.edt.map(e=>e.classe).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
+function renameClass(a,b){if(a===b)return;S.classes=S.classes.filter(x=>x.nom!==b);S.classes.forEach(c=>{if(c.nom===a)c.nom=b});
+ [S.dispenses,S.dossiers].forEach(l=>(l||[]).forEach(x=>{if(x.classe===a)x.classe=b}));
+ if(S.colors&&S.colors[a]&&!S.colors[b])S.colors[b]=S.colors[a];if(S.colors)delete S.colors[a];if(S.comps&&S.comps[a]&&!S.comps[b]){S.comps[b]=S.comps[a];delete S.comps[a]}}
+function linkClasses(){const ed=edtCl();S.classes.slice().forEach(c=>{if(ed.includes(c.nom))return;const m=ed.find(n=>clsKey(n)===clsKey(c.nom));if(m&&!S.classes.some(x=>x.nom===m))renameClass(c.nom,m)})}
+function openLink(cl){const ed=edtCl(),has=new Set(S.classes.map(c=>c.nom));
+ $('bin').innerHTML=`<div><h2>Relier « ${esc(cl)} »</h2><p class="mut" style="margin:4px 0 0">Choisissez la classe correspondante de votre emploi du temps. La liste d'élèves sera utilisée pour l'appel, les bilans et les dispenses de ses cours.</p></div>
+ ${ed.length?`<div class="dconf">${ed.map(n=>`<button type="button" class="edit" style="text-align:left;${cst(n)}" data-lk="${esc(n)}"><span class="ccl" style="${cst(n)}">${esc(n)}</span>${has.has(n)&&n!==cl?' <span class="small mut">(a déjà une liste : elle sera remplacée)</span>':''}</button>`).join('')}</div>`:'<div class="empty">Aucune classe dans l\'emploi du temps type. Importez-le depuis Pronote ou ajoutez des créneaux (onglet Élèves).</div>'}
+ <div class="dbtn"><span></span><button type="button" class="ghost" id="lk-no">Annuler</button></div>`;
+ $('bin').onchange=null;
+ $('bin').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='lk-no')$('bdlg').close();else if(b.dataset.lk){renameClass(cl,b.dataset.lk);$('bdlg').close();save()}};
+ if(!$('bdlg').open)$('bdlg').showModal()}
+function render(){linkClasses();ensureColors();renderTodo();renderHero();renderJour();renderSemaine();renderAgenda();renderDisp();renderLieux()}
 // bilans de séance
 const LV=['','MI','MF','MS','TBM'],LVN=['','Maîtrise insuffisante','Maîtrise fragile','Maîtrise satisfaisante','Très bonne maîtrise'];
 const ETY=['Réunion','Conseil de classe','Sortie scolaire','Compétition / UNSS','Rencontre parents-professeurs','Formation','Autre'];
@@ -816,6 +832,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.dos)openDossier(b.dataset.dos);
  else if(b.dataset.newdos!==undefined)newDossier(b.dataset.newdos,b.dataset.a);
  else if(b.dataset.newd)openForm('dispense',null,{eleve:b.dataset.newd,classe:b.dataset.cl});
+ else if(b.dataset.link)openLink(b.dataset.link);
  else if(b.dataset.delc){if(b.dataset.ok){S.classes=S.classes.filter(c=>c.nom!==b.dataset.delc);save()}else{b.dataset.ok=1;b.textContent='Confirmer la suppression'}}
  else if(b.dataset.af!==undefined){af=b.dataset.af;renderAgenda()}
  else if(b.dataset.df!==undefined){df=b.dataset.df;renderDisp()}});
