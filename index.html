@@ -225,10 +225,11 @@ label.add.imp{display:inline-flex;align-items:center;cursor:pointer}
 
  <section class="view" id="v-agenda">
   <div class="sechead"><h2>Événements</h2><button class="nav2" id="aloupe" aria-label="Rechercher" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></div>
+  <div id="avac"></div>
   <div class="aseg" id="afilt"></div>
   <input class="search" id="asearch" type="search" placeholder="Rechercher un événement, un lieu…" aria-label="Rechercher" hidden>
   <div id="alist"></div>
-  <div class="fabm" id="fabm" hidden><button data-new="reunion">Nouvel événement</button><label for="ics">Importer depuis Pronote</label></div>
+  <div class="fabm" id="fabm" hidden><button data-new="reunion">Nouvel événement</button><button data-vac="">Vacances scolaires</button><label for="ics">Importer depuis Pronote</label></div>
   <button class="fab" id="fab" aria-label="Ajouter" aria-expanded="false">+</button>
  </section>
 
@@ -274,6 +275,9 @@ dialog label{display:grid;gap:4px;font-size:14px;font-weight:600}
 dialog input,dialog select,dialog textarea{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);width:100%}
 dialog textarea{min-height:96px;resize:vertical}
 .dconf{display:grid;gap:8px}.dconf .del{text-align:left}
+.seg.zsel{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:8px}.seg.zsel button{min-height:48px;font-size:17px}.seg.zsel button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wgh .vac{display:block;margin-top:3px;border-radius:5px;background:#2e9e5b;color:#fff;font:700 11px/1.2 Barlow,sans-serif;padding:3px 2px}
+.vban{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
 .dbtn{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
 .del{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--track);color:var(--track);background:none;font-weight:600}
 .ghost{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:none;font-weight:600}
@@ -351,7 +355,7 @@ dialog textarea{min-height:96px;resize:vertical}
 {
 let S=JSON.parse(document.getElementById('state').textContent);
 try{const ls=JSON.parse(localStorage.getItem('eps-carnet')||'null');if(ls&&(ls.savedAt||0)>(S.savedAt||0))S=ls}catch(e){}
-S.pluie={};S.annul=S.annul||{};S.appels=S.appels||{};S.todo=S.todo&&S.todo.length?S.todo:[{id:'t1',nom:'À faire',items:[]}];S.classes=S.classes||[];S.bilans=S.bilans||[];S.sequences=S.sequences||[];S.comps=S.comps||{};S.dossiers=S.dossiers||[];
+S.pluie={};S.annul=S.annul||{};S.vacances=S.vacances||[];S.appels=S.appels||{};S.todo=S.todo&&S.todo.length?S.todo:[{id:'t1',nom:'À faire',items:[]}];S.classes=S.classes||[];S.bilans=S.bilans||[];S.sequences=S.sequences||[];S.comps=S.comps||{};S.dossiers=S.dossiers||[];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -419,14 +423,15 @@ const findBil=(ds,cl,apsa)=>S.bilans.find(b=>b.date===ds&&b.classe===cl&&(!apsa|
 // prochains événements datés d'un jour
 function isoWk(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));return 1+Math.floor((t-new Date(Date.UTC(t.getUTCFullYear(),0,1)))/864e5/7)}
 const parOf=ds=>isoWk(pd(ds))%2===0?'P':'I',SEML={P:'Sem. paires',I:'Sem. impaires'};
-function slotsOn(ds){const wd=pd(ds).getDay(),pr=parOf(ds);return S.edt.filter(e=>+e.jour===wd&&(!e.sem||e.sem===pr)&&!S.annul[ds+'|'+e.id]).sort((a,b)=>a.debut.localeCompare(b.debut))}
+const vacOn=ds=>S.vacances.find(v=>v.debut<=ds&&v.fin>=ds);
+function slotsOn(ds){const wd=pd(ds).getDay(),pr=parOf(ds);if(vacOn(ds))return [];return S.edt.filter(e=>+e.jour===wd&&(!e.sem||e.sem===pr)&&!S.annul[ds+'|'+e.id]).sort((a,b)=>a.debut.localeCompare(b.debut))}
 function dispOn(ds,cl){return S.dispenses.filter(d=>d.classe===cl&&d.debut<=ds&&d.retour>ds)}
 function coursRow(e,ds,showDate){const se=S.seances.find(s=>s.date===ds&&s.classe===e.classe);const ev=S.evals.find(v=>v.date===ds&&v.classe===e.classe);const dp=dispOn(ds,e.classe);const ext=isExt(se?.lieu||e.lieu),w=wxSlot(ds,e.debut,e.fin||e.debut),rain=ext&&(S.pluie[ds]||isWet(w));
  return `<div class="row"><div class="t">${esc(e.debut)}<small>${esc(e.fin)}</small></div><div>${(()=>{const sq=findSeqL(ds,e.classe,e.activite);return `<h3><span class="ccl" style="${cst(e.classe)}">${esc(e.classe)}</span> · ${esc(sq&&sq.l.L.titre?sq.l.L.titre:se?se.titre:e.activite)}</h3>${sq?`<p class="small" style="margin:2px 0 0;font-weight:700">${esc(sq.lab)} sur ${sq.tot} · ${esc(e.activite)}</p>`:''}${sq&&sq.l.L.obj?`<p class="idea"><b>Objectifs prioritaires :</b> ${esc(sq.l.L.obj).replace(/\n/g,' · ')}</p>`:''}`})()}<p class="mut">${esc(lname(se?.lieu||e.lieu))}${showDate?' · '+esc(fd(ds)):''}</p>${se&&se.contenu?`<p>${esc(se.contenu)}</p>`:''}<div>${ev?`<span class="tag ev">Évaluation ${esc(ev.activite)}</span>`:''}${ext?`<span class="tag ${rain?'rain':'ext'}">${esc(rain?(isWet(w)?`Pluie ${w.pp} % : prévoir un repli`:'Pluie annoncée : prévoir un repli'):'Extérieur'+(w?` · ${w.t}° · pluie ${w.pp} %`:''))}</span>`:''}${!ext&&w?`<span class="tag">${esc(w.t+'°')}</span>`:''}${dp.length?`<span class="tag disp">${dp.length} dispensé${dp.length>1?'s':''}</span>`:''}</div>${(()=>{const pb=objFor(ds,e.classe,e.activite);return pb?`<p class="idea"><b>Objectifs (bilan du ${esc(fd(pb.date,{day:'numeric',month:'short'}))}) :</b> ${esc(pb.idees)}</p>`:''})()}</div><div class="btns"><button class="edit ${appelSum(ds,e.classe)?'done':''}" data-appel="${esc(ds)}" data-cl="${esc(e.classe)}">${appelSum(ds,e.classe)?'Appel ✓':'Appel'}</button>${(()=>{const sq=findSeqL(ds,e.classe,e.activite);return sq?`<button class="edit done" data-seq="${esc(sq.q.id)}" data-bil="${esc(ds)}">Séquence</button>`:''})()}${(()=>{const bl=findBil(ds,e.classe,e.activite);return `<button class="edit ${bl?'done':''}" data-bil="${esc(ds)}" data-cl="${esc(e.classe)}" data-act="${esc(se?se.titre:e.activite)}" data-apsa="${esc(e.activite)}" data-ety="${se?'seance':'edt'}" data-eid="${esc(se?se.id:e.id)}">${bl?'Bilan fait':'Bilan'}</button>`})()}<button class="edit" data-ed="${se?'seance':'edt'}" data-id="${esc(se?se.id:e.id)}">${se?'Séance':'Modifier'}</button></div></div>`}
 function renderHero(){$('hdate').textContent=today.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
  }
 function renderJour(){const sl=slotsOn(T);
- $('j-cours').innerHTML=sl.length?sl.map(e=>coursRow(e,T)).join(''):'<div class="empty">Pas de cours aujourd\'hui.</div>';
+ $('j-cours').innerHTML=sl.length?sl.map(e=>coursRow(e,T)).join(''):`<div class="empty">${vacOn(T)?esc(vacOn(T).nom)+' : pas de cours.':'Pas de cours aujourd\'hui.'}</div>`;
  const dw=today.getDay(),wkEnd=iso(add(today,(dw===0?0:7-dw)+(dw===5||dw===6||dw===0?7:0))),nextW=dw===5||dw===6||dw===0;
  const big=[...S.evals.filter(v=>v.date>=T&&v.date<=wkEnd).map(v=>({ds:v.date,h:'',lab:'Évaluation',k:'ev',t:`${v.classe} · ${v.activite}`,s:v.modalites,id:v.id,ty:'eval'})),...S.reunions.filter(r=>r.date>=T&&r.date<=wkEnd).map(r=>({ds:r.date,h:r.heure||'',lab:r.type||'Réunion',k:'reu',t:r.titre,s:[r.lieu,r.notes].filter(Boolean).join(' · '),id:r.id,ty:'reunion'}))].sort((a,b)=>(a.ds+a.h).localeCompare(b.ds+b.h));
  const inBig=new Set(big.map(x=>x.ty+x.id));
@@ -449,13 +454,13 @@ function weekGrid(mon,idx){
    const ob=objFor(ds,e.classe,e.activite),bl=findBil(ds,e.classe,e.activite),sq=findSeqL(ds,e.classe,e.activite);
    it.push({s,e:isNaN(f)||f<=s?s+1:f,c:'wb',st:cst(e.classe),da:`data-bil="${esc(ds)}" data-cl="${esc(e.classe)}" data-act="${esc(se?se.titre:e.activite)}" data-apsa="${esc(e.activite)}" data-ety="${se?'seance':'edt'}" data-eid="${esc(se?se.id:e.id)}"${sq?` data-seq="${esc(sq.q.id)}"`:''}`,
     h:`<b>${esc(e.classe)}</b><span class="act">${sq?esc(sq.short+'/'+sq.tot+' · '+(sq.l.L.titre||e.activite)):esc(se?se.titre:e.activite)}</span>${ob?`<small class="obj">Objectif : ${esc(ob.idees)}</small>`:''}<small>${esc(e.debut)}${e.fin?'–'+esc(e.fin):''}</small><small class="loc">${esc(lname(lid))}</small>${bl?'<i class="ok">Bilan fait</i>':''}${ev||(sq&&sq.l.ev)?'<i class="ev">Éval</i>':''}${rain?'<i class="rain">Pluie</i>':ext?'<i>Ext.</i>':''}${dp?`<i>${dp} disp.</i>`:''}${(()=>{const a=appelSum(ds,e.classe);return a&&(a.abs||a.ina)?`<i>${a.abs?a.abs+' abs.':''}${a.abs&&a.ina?' · ':''}${a.ina?a.ina+' inapte'+(a.ina>1?'s':''):''}</i>`:a&&a.done?'<i class="ok">Appel ✓</i>':''})()}`})});
-  S.reunions.filter(r=>r.date===ds).forEach(r=>{const s=tm(r.heure);if(isNaN(s)){allday.push(r);return}
-   it.push({s,e:s+1,c:'wb reu',st:ecst(r),da:`data-ed="reunion" data-id="${esc(r.id)}"`,h:`<b>${esc(r.titre)}</b><small>${esc(r.heure)}${r.lieu?' · '+esc(r.lieu):''}</small>`})});
+  S.reunions.filter(r=>evOn(r,ds)).forEach(r=>{const multi=evD2(r)!==r.date,s=tm(r.heure);if(multi||isNaN(s)){allday.push(r);return}const[a,b]=evSpan(r,ds);
+   it.push({s:a,e:b,c:'wb reu',st:ecst(r),da:`data-ed="reunion" data-id="${esc(r.id)}"`,h:`<b>${esc(r.titre)}</b><small>${esc(r.heure)}${r.heureFin?'–'+esc(r.heureFin):''}${r.lieu?' · '+esc(r.lieu):''}</small>`})});
   return{ds,it:lay(it),allday}});
  let h0=8,h1=17;cols.forEach(c=>c.it.forEach(x=>{h0=Math.min(h0,Math.floor(x.s));h1=Math.max(h1,Math.ceil(x.e))}));h1=Math.min(h1,24);
  const hrs=[];for(let h=h0;h<h1;h++)hrs.push(`<span style="top:calc(${h-h0}*var(--ph))">${h}h</span>`);
  return `<div class="wgrid" style="--n:${idx.length};--h:${h1-h0}"><div></div>${cols.map(c=>{const d=WX&&WX.D&&WX.D[c.ds],wet=S.pluie[c.ds]||(d&&d.pp>=60);
-   return `<div class="wgh ${c.ds===T?'today':''}">${esc(fd(c.ds,{weekday:'short'}).replace('.',''))}<b>${esc(fd(c.ds,{day:'numeric'}))}</b>${d?`<small class="${wet?'rain':''}">${esc(Math.round(d.max)+'° · '+d.pp+' %')}</small>`:S.pluie[c.ds]?'<small class="rain">Pluie</small>':''}${c.allday.map(r=>`<button class="ad" style="${ecst(r)}" data-ed="reunion" data-id="${esc(r.id)}">${esc(r.titre)}</button>`).join('')}</div>`}).join('')}
+   return `<div class="wgh ${c.ds===T?'today':''}">${esc(fd(c.ds,{weekday:'short'}).replace('.',''))}<b>${esc(fd(c.ds,{day:'numeric'}))}</b>${d?`<small class="${wet?'rain':''}">${esc(Math.round(d.max)+'° · '+d.pp+' %')}</small>`:S.pluie[c.ds]?'<small class="rain">Pluie</small>':''}${(()=>{const v=vacOn(c.ds);return v?`<span class="vac" title="${esc(v.nom)}">Vacances</span>`:''})()}${c.allday.map(r=>`<button class="ad" style="${ecst(r)}" data-ed="reunion" data-id="${esc(r.id)}">${esc(r.titre)}${evD2(r)!==r.date&&r.heure&&c.ds===r.date?' · '+esc(r.heure):''}</button>`).join('')}</div>`}).join('')}
   <div class="wax">${hrs.join('')}</div>${cols.map(c=>`<div class="wcol ${c.ds===T?'today':''}">${c.it.map(x=>`<button class="${x.c}${x.n>1?' nar':''}" ${x.da} style="${x.st};top:calc(${x.s-h0}*var(--ph) + 1px);height:calc(${x.e-x.s}*var(--ph) - 2px);left:calc(${x.l}*100%/${x.n} + 2px);width:calc(100%/${x.n} - 4px)">${x.h}</button>`).join('')}</div>`).join('')}</div>
   <div class="wleg"><b>Couleurs des classes :</b>${allCl().map(c=>`<button class="cchip" data-col="${esc(c)}" style="${cst(c)}">${esc(c)}</button>`).join('')}</div>
   <p class="note">Touchez un cours pour ouvrir sa séquence (ou son bilan s'il n'en a pas) et fixer les objectifs de la séance suivante. Touchez une classe ci-dessus pour changer sa couleur. Les événements sont en bleu : touchez-en un pour changer sa couleur.</p>`}
@@ -470,16 +475,17 @@ function renderSemaine(){const mon=add(today,(today.getDay()===0?1:today.getDay(
  const ed=[...S.edt].sort((a,b)=>(a.jour+a.debut).localeCompare(b.jour+b.debut));
  $('edt-list').innerHTML=ed.length?ed.map(e=>`<div class="row"><div class="t">${esc(e.debut)}<small>${esc(DAYS[e.jour]||'')}</small></div><div><h3><span class="ccl" style="${cst(e.classe)}">${esc(e.classe)}</span> · ${esc(e.activite)}</h3><p class="mut">${esc(e.debut)}–${esc(e.fin)} · ${esc(lname(e.lieu))}</p>${e.sem?`<span class="tag sem">${SEML[e.sem]}</span>`:''}</div><button class="edit" data-ed="edt" data-id="${esc(e.id)}">Modifier</button></div>`).join(''):'<div class="empty">Ajoutez vos créneaux hebdomadaires.</div>'}
 let af='avenir';
-const ECOL={'Réunion':'#1f5fbf','Conseil de classe':'#8e44ad','Sortie scolaire':'#2e9e5b','Compétition / UNSS':'#d2492a','Rencontre parents-professeurs':'#f08a24','Formation':'#14a3a3','Autre':'#5c6b7a'};
+const ECOL={'Réunion':'#1f5fbf','Conseil de classe':'#8e44ad','Sortie scolaire':'#2e9e5b','Compétition / UNSS':'#d2492a','Rencontre parents-professeurs':'#f08a24','Formation':'#14a3a3','Autre':'#5c6b7a','Vacances':'#2e9e5b'};
 function renderAgenda(){
+ $('avac').innerHTML=S.vacances.some(v=>v.fin>=T)?'':`<div class="vban"><span><b>Vacances scolaires</b><br><span class="small mut">Ajoutez les vacances de votre zone (A, B ou C) : les cours prévus pendant ces dates seront retirés du planning.</span></span><button class="add" data-vac="">Ajouter</button></div>`;
  $('afilt').innerHTML=[['avenir','À venir'],['passe','Passés']].map(([k,l])=>`<button class="${af===k?'on':''}" data-af="${k}">${l}</button>`).join('');
  const q=$('asearch').value.trim().toLowerCase();
- let it=S.reunions.filter(r=>r.date&&(af==='passe'?r.date<T:r.date>=T)).filter(r=>!q||[r.titre,r.type,r.lieu,r.notes].join(' ').toLowerCase().includes(q));
+ let it=[...S.reunions,...S.vacances.map(v=>({id:v.id,_vac:1,date:v.debut,dateFin:v.fin>v.debut?v.fin:'',titre:v.nom,type:'Vacances'}))].filter(r=>r.date&&(af==='passe'?evD2(r)<T:evD2(r)>=T)).filter(r=>!q||[r.titre,r.type,r.lieu,r.notes].join(' ').toLowerCase().includes(q));
  it.sort((a,b)=>((a.date+(a.heure||''))).localeCompare(b.date+(b.heure||''))*(af==='passe'?-1:1));
  const tom=iso(add(today,1));let last='',h='';
  for(const r of it){if(r.date!==last){last=r.date;h+=`<div class="aday">${esc(fd(r.date,{weekday:'long',day:'numeric',month:'long'}))}${r.date===T?'<b>Aujourd\'hui</b>':r.date===tom?'<b>Demain</b>':''}</div>`}
   const ty=r.type||'Réunion';
-  h+=`<button class="arow" data-ed="reunion" data-id="${esc(r.id)}"><span class="h">${esc(r.heure||'—')}</span><span><h3>${esc(r.titre||ty)}</h3><p><span class="etag" style="--ec:${ECOL[ty]||ECOL.Autre}">${esc(ty)}</span>${esc(r.lieu||'')}</p></span></button>`}
+  h+=`<button class="arow" ${r._vac?'data-vac=""':`data-ed="reunion" data-id="${esc(r.id)}"`}><span class="h">${esc(r.heure||'—')}</span><span><h3>${esc(r.titre||ty)}</h3>${evD2(r)!==r.date||r.heureFin?`<p class="small" style="margin:0">${esc(evD2(r)!==r.date?'Jusqu\'au '+fd(evD2(r),{weekday:'long',day:'numeric',month:'long'})+(r.heureFin?' '+r.heureFin:''):'Jusqu\'à '+r.heureFin)}</p>`:''}<p><span class="etag" style="--ec:${ECOL[ty]||ECOL.Autre}">${esc(ty)}</span>${esc(r.lieu||'')}</p></span></button>`}
  $('alist').innerHTML=h||`<div class="empty">${q?'Aucun événement ne correspond à la recherche.':af==='passe'?'Aucun événement passé.':'Aucun événement à venir. Touchez + pour en ajouter un ou importer votre agenda Pronote.'}</div>`}
 let df='';
 function renderClasses(){const cs=[...S.classes].sort((a,b)=>a.nom.localeCompare(b.nom,'fr',{numeric:true}));
@@ -547,6 +553,54 @@ function openLink(cl){const ed=edtCl(),has=new Set(S.classes.map(c=>c.nom));
  $('bin').onchange=null;
  $('bin').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='lk-no')$('bdlg').close();else if(b.dataset.lk){renameClass(cl,b.dataset.lk);$('bdlg').close();save()}};
  if(!$('bdlg').open)$('bdlg').showModal()}
+const hhmm=h=>pad(Math.floor(h))+':'+pad(Math.round(h%1*60));
+const evD2=r=>r.dateFin&&r.dateFin>r.date?r.dateFin:r.date;
+const evOn=(r,ds)=>r.date&&r.date<=ds&&evD2(r)>=ds;
+function evSpan(r,ds){const d2=evD2(r),h1=tm(r.heure),h2=tm(r.heureFin);
+ if(r.date===d2){if(isNaN(h1)&&isNaN(h2))return[0,24];const a=isNaN(h1)?0:h1;return[a,!isNaN(h2)&&h2>a?h2:isNaN(h1)?h2:a+1]}
+ return ds===r.date?[isNaN(h1)?0:h1,24]:ds===d2?[0,isNaN(h2)?24:h2]:[0,24]}
+function evClash(r){const out=[];let d=pd(r.date);const d2=evD2(r);for(let i=0;i<62&&iso(d)<=d2;i++,d=add(d,1)){const ds=iso(d),[a,b]=evSpan(r,ds);
+  slotsOn(ds).forEach(e=>{const s=tm(e.debut),f=isNaN(tm(e.fin))?s+1:tm(e.fin);if(s<b&&f>a)out.push({ds,e})})}return out}
+function evLab(r){const d2=evD2(r);return r.date===d2?fd(r.date,{weekday:'long',day:'numeric',month:'long'})+(r.heure?' · '+r.heure+(r.heureFin?'–'+r.heureFin:''):''):'du '+fd(r.date,{weekday:'short',day:'numeric',month:'short'})+(r.heure?' '+r.heure:'')+' au '+fd(d2,{weekday:'short',day:'numeric',month:'short'})+(r.heureFin?' '+r.heureFin:'')}
+function askClash(r){const cl=evClash(r);if(!cl.length)return;
+ $('bin').innerHTML=`<div><h2>Cours pendant cet événement</h2><p class="mut" style="margin:4px 0 0"><b>${esc(r.titre||r.type)}</b> · ${esc(evLab(r))}</p></div>
+ <p style="margin:0">${cl.length>1?`Ces ${cl.length} cours tombent`:'Ce cours tombe'} pendant l'événement :</p>
+ <div>${cl.map(({ds,e})=>`<div class="lv"><span><span class="ccl" style="${cst(e.classe)}">${esc(e.classe)}</span> ${esc(e.activite)}</span><span class="small">${esc(fd(ds,{weekday:'short',day:'numeric',month:'short'}))} · ${esc(e.debut)}${e.fin?'–'+esc(e.fin):''}</span></div>`).join('')}</div>
+ <div class="dconf"><button type="button" class="del" id="cl-del">Supprimer ${cl.length>1?'ces cours':'ce cours'} et garder l'événement</button><p class="small mut" style="margin:0">Les cours sont retirés du planning ces jours-là seulement. Si vous supprimez l'événement plus tard, ils reviennent.</p></div>
+ <div class="dbtn"><span></span><button type="button" class="add" id="cl-keep">Garder aussi ${cl.length>1?'les cours':'le cours'}</button></div>`;
+ $('bin').onchange=null;
+ $('bin').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='cl-del'){cl.forEach(({ds,e})=>S.annul[ds+'|'+e.id]=r.id);$('bdlg').close();save()}else if(b.id==='cl-keep')$('bdlg').close()};
+ if(!$('bdlg').open)$('bdlg').showModal()}
+// vacances scolaires
+let VZ=null,VMSG='',VBUSY=false;
+async function fetchVac(z){const y=today.getMonth()>=7?today.getFullYear():today.getFullYear()-1;
+ const w=`zones="Zone ${z}" and (annee_scolaire="${y}-${y+1}" or annee_scolaire="${y+1}-${y+2}")`;
+ const r=await fetch('https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire/records?limit=100&where='+encodeURIComponent(w));
+ if(!r.ok)throw new Error('http '+r.status);const j=await r.json();const seen=new Set(),out=[];
+ (j.results||[]).forEach(x=>{if(/enseignant/i.test(x.population||''))return;const a=new Date(x.start_date),b=new Date(x.end_date);if(isNaN(a)||isNaN(b))return;
+  let deb=iso(a),fin=iso(b.getHours()===0&&b.getMinutes()===0?add(b,-1):b);if(a.getHours()>=12)deb=iso(add(a,1));if(fin<deb)fin=deb;
+  const k=deb+fin;if(seen.has(k))return;seen.add(k);out.push({nom:x.description||'Vacances',debut:deb,fin})});
+ return out.sort((a,b)=>a.debut.localeCompare(b.debut))}
+function openVac(){VZ=VZ||S.zone||'';VMSG='';drawVac();if(!$('bdlg').open)$('bdlg').showModal()}
+function drawVac(){const vs=S.vacances.slice().sort((a,b)=>a.debut.localeCompare(b.debut));
+ $('bin').innerHTML=`<div><h2>Vacances scolaires</h2><p class="mut" style="margin:4px 0 0">Choisissez la zone de votre établissement : les vacances sont ajoutées à l'agenda et les cours prévus pendant ces dates sont retirés du planning.</p></div>
+ <div class="seg zsel">${['A','B','C'].map(z=>`<button type="button" data-vz="${z}" aria-pressed="${VZ===z}">Zone ${z}</button>`).join('')}</div>
+ <button type="button" class="add" id="vac-get" ${!VZ||VBUSY?'disabled':''}>${VBUSY?'Recherche du calendrier officiel…':VZ?`Ajouter les vacances de la zone ${VZ}`:'Choisissez une zone'}</button>
+ ${VMSG?`<p class="small" style="margin:0;font-weight:600">${esc(VMSG)}</p>`:''}
+ <div><h3>Périodes enregistrées</h3>${vs.length?vs.map(v=>`<div class="lv"><span><b>${esc(v.nom)}</b><br><span class="small mut">${esc(v.debut===v.fin?fd(v.debut,{weekday:'long',day:'numeric',month:'long'}):'du '+fd(v.debut,{day:'numeric',month:'short'})+' au '+fd(v.fin,{day:'numeric',month:'short',year:'numeric'}))}${v.zone?' · zone '+esc(v.zone):''}</span></span><button type="button" class="edit" data-vdel="${esc(v.id)}">Retirer</button></div>`).join(''):'<div class="empty">Aucune période pour l\'instant.</div>'}</div>
+ <p class="note">Calendrier officiel du ministère de l'Éducation nationale (connexion internet nécessaire). Votre fichier Pronote contient aussi vos vacances : il les ajoute à l'import.</p>
+ <div class="dbtn"><span></span><button type="button" class="ghost" id="vac-close">Fermer</button></div>`;
+ $('bin').onchange=null;
+ $('bin').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.vz){VZ=b.dataset.vz;VMSG='';drawVac()}
+  else if(b.id==='vac-close')$('bdlg').close();
+  else if(b.dataset.vdel){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer';return}S.vacances=S.vacances.filter(v=>v.id!==b.dataset.vdel);save();drawVac()}
+  else if(b.id==='vac-get'&&VZ&&!VBUSY){VBUSY=true;VMSG='';drawVac();
+   try{const l=await fetchVac(VZ);if(!l.length)throw new Error('vide');S.zone=VZ;let n=0;
+    l.filter(v=>v.fin>=T).forEach(v=>{const ex=S.vacances.find(x=>x.debut<=v.fin&&x.fin>=v.debut);if(ex){if(ex.src==='zone'){Object.assign(ex,v,{zone:VZ})}return}S.vacances.push({id:'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),...v,zone:VZ,src:'zone'});n++});
+    VMSG=n?`${n} période${n>1?'s':''} de vacances ajoutée${n>1?'s':''} (zone ${VZ}).`:'Ces vacances étaient déjà enregistrées.';VBUSY=false;save()}
+   catch(err){VBUSY=false;VMSG='Impossible de récupérer le calendrier officiel (pas de connexion internet ?). Réessayez plus tard, ou importez votre fichier Pronote qui contient vos vacances.'}
+   if($('bdlg').open)drawVac()}}}
 function render(){linkClasses();ensureColors();renderTodo();renderHero();renderJour();renderSemaine();renderAgenda();renderDisp();renderLieux()}
 // bilans de séance
 const LV=['','MI','MF','MS','TBM'],LVN=['','Maîtrise insuffisante','Maîtrise fragile','Maîtrise satisfaisante','Très bonne maîtrise'];
@@ -734,24 +788,27 @@ const guessType=s=>{const t=norm(s);return /conseil/.test(t)?'Conseil de classe'
 function field(desc,k){const m=String(desc||'').match(new RegExp('(?:^|\\n)\\s*'+k+'s?\\s*:\\s*([^\\n]+)','i'));return m?m[1].trim():''}
 let ICS=null;
 function icsCls(e){const mat=field(e.desc,'Matière')||'';if(/association sportive/i.test(norm(mat)))return 'AS';const parts=(e.sum||'').split(/\s+-\s+/);return (field(e.desc,'Classe')||field(e.desc,'Groupe')||(parts.length>1?parts[parts.length-1]:'')).replace(/\s+/g,' ').trim()}
-function buildICS(evs){const groups={};
+const isVacEv=e=>!e.start.time&&(/^(vacances|f[ée]ri|pont)/i.test(e.sum||'')||/f[ée]ri/i.test(e.cat||''));
+function buildICS(evs){const groups={};const vac=evs.filter(isVacEv).map(e=>{let fin=e.end&&e.end.date>e.start.date?iso(add(pd(e.end.date),-1)):e.start.date;return{nom:/^vacances$/i.test(e.sum||'')?'Vacances':e.sum||'Vacances',debut:e.start.date,fin}}).filter(v=>v.fin>=T);evs=evs.filter(e=>!isVacEv(e));
  evs.forEach(e=>{const wd=pd(e.start.date).getDay();const c=e.cat||'';const key=[wd,e.start.time,e.end?.time||'',icsCls(e)||e.sum||'',/^cours$/i.test(c)?'':c].join('|');(groups[key]=groups[key]||[]).push(e)});
  const items=Object.values(groups).map(g=>{const e=g[0];const sum=e.sum||'(sans titre)';const parts=sum.split(/\s+-\s+/);
   const cls=icsCls(e);const ps=[...new Set(g.map(x=>parOf(x.start.date)))],sem=g.length>1&&ps.length===1?ps[0]:'';const mat=field(e.desc,'Matière')||parts[0];
   const salle=e.loc||field(e.desc,'Salle');const cat=e.cat||'',isC=/^cours\b/i.test(cat),plain=/^cours$/i.test(cat.trim());const ty=isC?'':guessType(sum+' '+cat);const future=g.filter(x=>x.start.date>=T);
   let def=ty?'ev':(g.length>1||/\b\d\s?(e|eme|ème)?\s?[A-Z0-9]{1,3}\b/.test(cls)&&e.start.time)?'edt':'ev';if(def==='ev'&&!future.length)def='no';if(!e.start.time&&!ty&&def==='edt')def='ev';if(isC)def=plain&&g.length>1&&e.start.time?'edt':future.length?'ev':'no';if(/annul/i.test(cat)||/^cours annul/i.test(sum))def='no';
   return{g,sum,cls,mat,salle,sem,ty:ty||'Autre',def,wd:pd(e.start.date).getDay()}}).sort((a,b)=>(a.def+a.wd+a.g[0].start.time).localeCompare(b.def+b.wd+b.g[0].start.time));
- ICS={items,replace:true};drawICS()}
+ ICS={items,replace:true,vac,addVac:true};drawICS()}
 function drawICS(){const n={edt:0,ev:0};ICS.items.forEach(x=>{if(x.def==='edt')n.edt++;else if(x.def==='ev')n.ev+=x.g.filter(e=>e.start.date>=T).length});
  $('bin').innerHTML=`<div><h2>Import Pronote</h2><p class="mut" style="margin:4px 0 0">${ICS.items.reduce((s,x)=>s+x.g.length,0)} entrées lues. Vérifiez le classement proposé : les cours répétés chaque semaine deviennent des créneaux, le reste des événements.</p></div>
  <label class="chk"><input type="checkbox" id="ics-rep" ${ICS.replace?'checked':''}> Remplacer mon emploi du temps type actuel</label>
+ ${ICS.vac.length?`<label class="chk"><input type="checkbox" id="ics-vac" ${ICS.addVac?'checked':''}> Ajouter ${ICS.vac.length} période${ICS.vac.length>1?'s':''} de vacances et jours fériés (les cours de ces jours-là sont retirés)</label>`:''}
  <div>${ICS.items.map((x,i)=>{const e=x.g[0];return `<div class="ir"><div><h4>${esc(x.sum)}</h4><p>${x.def==='edt'||x.g.length>1?esc(DAYS[x.wd]||fd(e.start.date,{weekday:'long'}))+' ':esc(fd(e.start.date,{weekday:'short',day:'numeric',month:'short'}))+' '}${esc(e.start.time)}${e.end?.time?'–'+esc(e.end.time):''}${x.salle?' · '+esc(x.salle):''}${x.g.length>1?' · ×'+x.g.length:''}${x.sem?' · '+SEML[x.sem].toLowerCase():''}</p></div><select data-ii="${i}" aria-label="Classement"><option value="edt" ${x.def==='edt'?'selected':''}>Créneau</option><option value="ev" ${x.def==='ev'?'selected':''}>Événement</option><option value="no" ${x.def==='no'?'selected':''}>Ignorer</option></select></div>`}).join('')}</div>
  <div class="dbtn"><button type="button" class="ghost" id="ics-no">Annuler</button><button type="button" class="add" id="ics-ok">Importer ${n.edt} créneau${n.edt>1?'x':''} et ${n.ev} événement${n.ev>1?'s':''}</button></div>`;
- $('bin').onchange=e=>{if(e.target.dataset.ii){ICS.items[+e.target.dataset.ii].def=e.target.value;const y=$('bdlg').scrollTop;drawICS();$('bdlg').scrollTop=y}else if(e.target.id==='ics-rep')ICS.replace=e.target.checked};
+ $('bin').onchange=e=>{if(e.target.dataset.ii){ICS.items[+e.target.dataset.ii].def=e.target.value;const y=$('bdlg').scrollTop;drawICS();$('bdlg').scrollTop=y}else if(e.target.id==='ics-rep')ICS.replace=e.target.checked;else if(e.target.id==='ics-vac')ICS.addVac=e.target.checked};
  $('bin').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='ics-no'){ICS=null;$('bdlg').close()}else if(b.id==='ics-ok')applyICS()};
  if(!$('bdlg').open)$('bdlg').showModal()}
 function lieuFor(name){if(!name)return '';const f=S.lieux.find(l=>norm(l.nom)===norm(name));if(f)return f.id;const id='l'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);S.lieux.push({id,nom:name,type:'Couvert',adresse:'',notes:'Ajouté par l\'import Pronote'});return id}
 function applyICS(){const edt=ICS.items.filter(x=>x.def==='edt');
+ if(ICS.addVac)ICS.vac.forEach(v=>{if(S.vacances.some(x=>x.debut<=v.fin&&x.fin>=v.debut))return;S.vacances.push({id:'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),...v,src:'pronote'})});
  if(edt.length){if(ICS.replace)S.edt=[];edt.forEach(x=>{const e=x.g[0];if(!(x.wd>=1&&x.wd<=6))return;const cl=x.cls||x.sum;if(S.edt.some(s=>+s.jour===x.wd&&s.debut===e.start.time&&s.classe===cl&&(s.sem||'')===x.sem))return;
   S.edt.push({id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),jour:String(x.wd),sem:x.sem,debut:e.start.time,fin:e.end?.time||'',classe:cl,activite:!x.mat||x.mat===cl||/education physique|physique|^e\.?p\.?s\b/.test(norm(x.mat))?'EPS':x.mat,lieu:lieuFor(x.salle)})})}
  ICS.items.filter(x=>x.def==='ev').forEach(x=>x.g.filter(e=>e.start.date>=T).forEach(e=>{const ex=S.reunions.find(r=>(e.uid&&r.uid===e.uid)||(r.date===e.start.date&&r.titre===x.sum));
@@ -801,7 +858,7 @@ const lopts=()=>S.lieux.map(l=>[l.id,l.nom]);
 const DEF={edt:{k:'edt',t:'Créneau hebdomadaire',f:[['jour','Jour','sel',()=>[1,2,3,4,5,6].map(i=>[String(i),DAYS[i]])],['sem','Semaines','sel',()=>[['','Toutes les semaines'],['P','Semaines paires uniquement'],['I','Semaines impaires uniquement']]],['debut','Début','time'],['fin','Fin','time'],['classe','Classe'],['activite','Activité (APSA)'],['lieu','Lieu','sel',lopts]]},
  seance:{k:'seances',t:'Séance',f:[['date','Date','date'],['classe','Classe'],['titre','Titre'],['contenu','Contenu de la séance','area'],['lieu','Lieu','sel',lopts]]},
  eval:{k:'evals',t:'Évaluation',f:[['date','Date','date'],['classe','Classe'],['activite','Activité'],['modalites','Modalités','area']]},
- reunion:{k:'reunions',t:'Événement',f:[['type','Type','sel',()=>ETY.map(x=>[x,x])],['date','Date','date'],['heure','Heure','time'],['titre','Objet'],['lieu','Lieu'],['notes','Notes','area'],['coul','Couleur dans la semaine','col']]},
+ reunion:{k:'reunions',t:'Événement',f:[['type','Type','sel',()=>ETY.map(x=>[x,x])],['date','Date de début','date'],['heure','Heure de début','time'],['dateFin','Date de fin','date'],['heureFin','Heure de fin','time'],['titre','Objet'],['lieu','Lieu'],['notes','Notes','area'],['coul','Couleur dans la semaine','col']]},
  dispense:{k:'dispenses',t:'Élève dispensé',f:[['eleve','Nom de l\'élève'],['classe','Classe'],['debut','Début de la dispense','date'],['retour','Retour à la pratique','date'],['inapt','Inaptitude','sel',()=>[['Partielle','Partielle'],['Totale','Totale']]],['certif','Certificat médical','sel',()=>[['Reçu','Reçu et visé'],['Attendu','Attendu'],['Aucun','Aucun (dispense ponctuelle)']]],['transmis','Copie transmise à la vie scolaire','sel',()=>[['Non','Non'],['Oui','Oui']]],['remarque','Adaptations prévues (sans détail médical)','area']]},
  lieu:{k:'lieux',t:'Lieu de pratique',f:[['nom','Nom'],['type','Type','sel',()=>[['Couvert','Couvert'],['Extérieur','Extérieur']]],['adresse','Adresse'],['notes','Notes','area']]}};
 function openForm(ty,id,pre){const D=DEF[ty],it=id?S[D.k].find(x=>x.id===id):null;const v=it||{date:T,debut:T,jour:String(Math.min(Math.max(today.getDay(),1),5)),...(pre||{})};
@@ -814,9 +871,10 @@ function openForm(ty,id,pre){const D=DEF[ty],it=id?S[D.k].find(x=>x.id===id):nul
   `<div class="dbtn">${it?'<button type="button" class="del" id="fdel">Supprimer</button>':'<span></span>'}<span style="display:flex;gap:8px"><button type="button" class="ghost" id="fcan">Annuler</button><button class="add" type="submit">Enregistrer</button></span></div>`;
  $('fcan').onclick=()=>$('dlg').close();
  $('frm').querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{$('frm').querySelector('input[name=coul]').value=b.dataset.fc;$('frm').querySelectorAll('[data-fc]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
- if(it)$('fdel').onclick=e=>{if(e.currentTarget.dataset.ok){S[D.k]=S[D.k].filter(x=>x.id!==id);$('dlg').close();save()}else{e.currentTarget.dataset.ok=1;e.currentTarget.textContent='Confirmer la suppression'}};
+ if(it)$('fdel').onclick=e=>{if(e.currentTarget.dataset.ok){S[D.k]=S[D.k].filter(x=>x.id!==id);if(ty==='reunion')for(const k in S.annul)if(S.annul[k]===id)delete S.annul[k];$('dlg').close();save()}else{e.currentTarget.dataset.ok=1;e.currentTarget.textContent='Confirmer la suppression'}};
  $('frm').onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData($('frm')));
-  if(it)Object.assign(it,o);else S[D.k].push({id:ty[0]+Date.now().toString(36),...o});$('dlg').close();save()};
+  if(ty==='reunion'){if(o.dateFin&&o.dateFin<=o.date)o.dateFin=o.dateFin===o.date?'':o.date;if(o.dateFin==='')delete o.dateFin}
+  let obj=it;if(it)Object.assign(it,o);else{obj={id:ty[0]+Date.now().toString(36),...o};S[D.k].push(obj)}$('dlg').close();save();if(ty==='reunion')askClash(obj)};
  $('dlg').showModal()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.v){document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+b.dataset.v));scrollTo(0,0)}
@@ -833,6 +891,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.newdos!==undefined)newDossier(b.dataset.newdos,b.dataset.a);
  else if(b.dataset.newd)openForm('dispense',null,{eleve:b.dataset.newd,classe:b.dataset.cl});
  else if(b.dataset.link)openLink(b.dataset.link);
+ else if(b.dataset.vac!==undefined)openVac();
  else if(b.dataset.delc){if(b.dataset.ok){S.classes=S.classes.filter(c=>c.nom!==b.dataset.delc);save()}else{b.dataset.ok=1;b.textContent='Confirmer la suppression'}}
  else if(b.dataset.af!==undefined){af=b.dataset.af;renderAgenda()}
  else if(b.dataset.df!==undefined){df=b.dataset.df;renderDisp()}});
@@ -869,7 +928,7 @@ function openLoc(msg,res){const cur=S.geo&&S.geo.nom||S.ville||'';
     {enableHighAccuracy:false,timeout:15000,maximumAge:600000})}};
  if(!$('bdlg').open)$('bdlg').showModal()}
 $('reset').onclick=e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer : tout effacer';return}
- Object.assign(S,{demo:false,dossiers:S.dossiers,classes:[],bilans:[],comps:{},lieux:[],edt:[],seances:[],evals:[],reunions:[],dispenses:[],pluie:{},annul:{}});b.textContent='Vider les exemples';delete b.dataset.ok;save()};
+ Object.assign(S,{demo:false,dossiers:S.dossiers,classes:[],bilans:[],comps:{},lieux:[],edt:[],seances:[],evals:[],reunions:[],dispenses:[],pluie:{},annul:{},vacances:[]});b.textContent='Vider les exemples';delete b.dataset.ok;save()};
 // fichiers sur le téléphone (IndexedDB)
 let DBP=null;const idb=()=>DBP||(DBP=new Promise((res,rej)=>{const q=indexedDB.open('eps-carnet',1);q.onupgradeneeded=()=>q.result.createObjectStore('files');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
 const tx=async(mode,fn)=>{const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('files',mode);const q=fn(t.objectStore('files'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
