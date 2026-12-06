@@ -1,5 +1,5 @@
 // Service worker : l'application s'ouvre même sans réseau.
-const CACHE = 'carnet-eps-v1';
+const CACHE = 'carnet-eps-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
@@ -20,8 +20,8 @@ self.addEventListener('fetch', e => {
   if (url.hostname.endsWith('open-meteo.com')) return; // météo : toujours en direct
   if (url.origin === location.origin) {
     if (req.mode === 'navigate') {
-      // page : réseau d'abord (mises à jour), copie locale si hors ligne
-      e.respondWith(fetch(req).then(res => {
+      // page : réseau d'abord, sans copie périmée du navigateur (mises à jour immédiates), copie locale si hors ligne
+      e.respondWith(fetch(req.url, { cache: 'no-cache' }).then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put('./index.html', copy));
         return res;
