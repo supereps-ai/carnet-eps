@@ -85,6 +85,7 @@ main{padding:22px 0 10px}
 .ccl{background:var(--cc);color:var(--ci);border-color:transparent;padding:0 7px;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .tag.ccl{padding:3px 9px}
 .sw{display:inline-block;width:18px;height:18px;border-radius:5px;background:var(--cc);margin-right:6px;vertical-align:-4px}
+.fcol{display:grid;gap:8px;font-weight:600}
 .pal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .pal button{aspect-ratio:1;min-height:44px;border-radius:12px;border:3px solid transparent}
 .pal button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--bg)}
@@ -122,7 +123,7 @@ main{padding:22px 0 10px}
 .seg.ap button{min-width:54px}
 .seg button[aria-pressed=true].apP{background:#2e9e5b;color:#fff;border-color:transparent}
 .seg button[aria-pressed=true].apA{background:var(--track);color:#fff;border-color:transparent}
-.seg button[aria-pressed=true].apR{background:var(--bib);color:#1b1714;border-color:transparent}
+.seg button[aria-pressed=true].apI{background:var(--bib);color:#1b1714;border-color:transparent}
 .td{display:grid;grid-template-columns:30px minmax(0,1fr) 44px;align-items:center;gap:6px;padding:4px 0;border-top:1px solid var(--line)}
 .td:last-of-type{border-bottom:1px solid var(--line)}
 .td input{width:24px;height:24px;margin:0;accent-color:var(--track)}
@@ -382,6 +383,7 @@ function wxSlot(ds,a,b){if(!WX||!WX.H)return null;const h0=+a.slice(0,2),h1=Math
  return pp<0&&t==null?null:{pp:Math.max(pp,0),mm:Math.round(mm*10)/10,t:t==null?null:Math.round(t)}}
 const isWet=w=>w&&(w.pp>=50||w.mm>=0.5);
 // couleurs des classes
+const EVC='#2e86de',ecst=r=>{const c=r.coul||EVC;return `background:${c};color:${cink(c)}`};
 const PAL=['#f5c400','#e4572e','#2e86de','#2e9e5b','#8e44ad','#f08a24','#14a3a3','#d63384','#5c6b7a','#7cb518','#a0522d','#1d3fa8'];
 const allCl=()=>[...new Set([...S.edt.map(e=>e.classe),...S.classes.map(c=>c.nom)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
 function ensureColors(){S.colors=S.colors||{};let ch=false;allCl().forEach(c=>{if(!S.colors[c]){const used=new Set(Object.values(S.colors));S.colors[c]=PAL.find(x=>!used.has(x))||PAL[Object.keys(S.colors).length%PAL.length];ch=true}});
@@ -445,17 +447,17 @@ function weekGrid(mon,idx){
    const s=tm(e.debut),f=tm(e.fin);if(isNaN(s))return;
    const ob=objFor(ds,e.classe,e.activite),bl=findBil(ds,e.classe,e.activite),sq=findSeqL(ds,e.classe,e.activite);
    it.push({s,e:isNaN(f)||f<=s?s+1:f,c:'wb',st:cst(e.classe),da:`data-bil="${esc(ds)}" data-cl="${esc(e.classe)}" data-act="${esc(se?se.titre:e.activite)}" data-apsa="${esc(e.activite)}" data-ety="${se?'seance':'edt'}" data-eid="${esc(se?se.id:e.id)}"${sq?` data-seq="${esc(sq.q.id)}"`:''}`,
-    h:`<b>${esc(e.classe)}</b><span class="act">${sq?esc(sq.short+'/'+sq.tot+' · '+(sq.l.L.titre||e.activite)):esc(se?se.titre:e.activite)}</span>${ob?`<small class="obj">Objectif : ${esc(ob.idees)}</small>`:''}<small>${esc(e.debut)}${e.fin?'–'+esc(e.fin):''}</small><small class="loc">${esc(lname(lid))}</small>${bl?'<i class="ok">Bilan fait</i>':''}${ev||(sq&&sq.l.ev)?'<i class="ev">Éval</i>':''}${rain?'<i class="rain">Pluie</i>':ext?'<i>Ext.</i>':''}${dp?`<i>${dp} disp.</i>`:''}${(()=>{const a=appelSum(ds,e.classe);return a&&(a.abs||a.ret)?`<i>${a.abs} abs.</i>`:a&&a.done?'<i class="ok">Appel ✓</i>':''})()}`})});
+    h:`<b>${esc(e.classe)}</b><span class="act">${sq?esc(sq.short+'/'+sq.tot+' · '+(sq.l.L.titre||e.activite)):esc(se?se.titre:e.activite)}</span>${ob?`<small class="obj">Objectif : ${esc(ob.idees)}</small>`:''}<small>${esc(e.debut)}${e.fin?'–'+esc(e.fin):''}</small><small class="loc">${esc(lname(lid))}</small>${bl?'<i class="ok">Bilan fait</i>':''}${ev||(sq&&sq.l.ev)?'<i class="ev">Éval</i>':''}${rain?'<i class="rain">Pluie</i>':ext?'<i>Ext.</i>':''}${dp?`<i>${dp} disp.</i>`:''}${(()=>{const a=appelSum(ds,e.classe);return a&&(a.abs||a.ina)?`<i>${a.abs?a.abs+' abs.':''}${a.abs&&a.ina?' · ':''}${a.ina?a.ina+' inapte'+(a.ina>1?'s':''):''}</i>`:a&&a.done?'<i class="ok">Appel ✓</i>':''})()}`})});
   S.reunions.filter(r=>r.date===ds).forEach(r=>{const s=tm(r.heure);if(isNaN(s)){allday.push(r);return}
-   it.push({s,e:s+1,c:'wb reu',st:'',da:`data-ed="reunion" data-id="${esc(r.id)}"`,h:`<b>${esc(r.titre)}</b><small>${esc(r.heure)}${r.lieu?' · '+esc(r.lieu):''}</small>`})});
+   it.push({s,e:s+1,c:'wb reu',st:ecst(r),da:`data-ed="reunion" data-id="${esc(r.id)}"`,h:`<b>${esc(r.titre)}</b><small>${esc(r.heure)}${r.lieu?' · '+esc(r.lieu):''}</small>`})});
   return{ds,it:lay(it),allday}});
  let h0=8,h1=17;cols.forEach(c=>c.it.forEach(x=>{h0=Math.min(h0,Math.floor(x.s));h1=Math.max(h1,Math.ceil(x.e))}));h1=Math.min(h1,24);
  const hrs=[];for(let h=h0;h<h1;h++)hrs.push(`<span style="top:calc(${h-h0}*var(--ph))">${h}h</span>`);
  return `<div class="wgrid" style="--n:${idx.length};--h:${h1-h0}"><div></div>${cols.map(c=>{const d=WX&&WX.D&&WX.D[c.ds],wet=S.pluie[c.ds]||(d&&d.pp>=60);
-   return `<div class="wgh ${c.ds===T?'today':''}">${esc(fd(c.ds,{weekday:'short'}).replace('.',''))}<b>${esc(fd(c.ds,{day:'numeric'}))}</b>${d?`<small class="${wet?'rain':''}">${esc(Math.round(d.max)+'° · '+d.pp+' %')}</small>`:S.pluie[c.ds]?'<small class="rain">Pluie</small>':''}${c.allday.map(r=>`<button class="ad" data-ed="reunion" data-id="${esc(r.id)}">${esc(r.titre)}</button>`).join('')}</div>`}).join('')}
+   return `<div class="wgh ${c.ds===T?'today':''}">${esc(fd(c.ds,{weekday:'short'}).replace('.',''))}<b>${esc(fd(c.ds,{day:'numeric'}))}</b>${d?`<small class="${wet?'rain':''}">${esc(Math.round(d.max)+'° · '+d.pp+' %')}</small>`:S.pluie[c.ds]?'<small class="rain">Pluie</small>':''}${c.allday.map(r=>`<button class="ad" style="${ecst(r)}" data-ed="reunion" data-id="${esc(r.id)}">${esc(r.titre)}</button>`).join('')}</div>`}).join('')}
   <div class="wax">${hrs.join('')}</div>${cols.map(c=>`<div class="wcol ${c.ds===T?'today':''}">${c.it.map(x=>`<button class="${x.c}${x.n>1?' nar':''}" ${x.da} style="${x.st};top:calc(${x.s-h0}*var(--ph) + 1px);height:calc(${x.e-x.s}*var(--ph) - 2px);left:calc(${x.l}*100%/${x.n} + 2px);width:calc(100%/${x.n} - 4px)">${x.h}</button>`).join('')}</div>`).join('')}</div>
   <div class="wleg"><b>Couleurs des classes :</b>${allCl().map(c=>`<button class="cchip" data-col="${esc(c)}" style="${cst(c)}">${esc(c)}</button>`).join('')}</div>
-  <p class="note">Touchez un cours pour ouvrir sa séquence (ou son bilan s'il n'en a pas) et fixer les objectifs de la séance suivante. Touchez une classe ci-dessus pour changer sa couleur. Les événements sont en noir.</p>`}
+  <p class="note">Touchez un cours pour ouvrir sa séquence (ou son bilan s'il n'en a pas) et fixer les objectifs de la séance suivante. Touchez une classe ci-dessus pour changer sa couleur. Les événements sont en bleu : touchez-en un pour changer sa couleur.</p>`}
 function renderSemaine(){const mon=add(today,(today.getDay()===0?1:today.getDay()===6?2:1-today.getDay())+wk*7);
  {const n=isoWk(mon),pair=n%2===0;
   $('wtitle').innerHTML=esc('Semaine du '+mon.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))+`<br><span class="wpar ${pair?'p':''}">Semaine ${n} · ${pair?'paire':'impaire'}</span>`}
@@ -553,15 +555,15 @@ function bFiles(){const fs=B.files||[],safe=u=>/^blob:/.test(u)?u:'#';
   ${fs.length?`<div class="files">${fs.map(f=>`<div class="fc">${/^image\//.test(f.ct)?`<button type="button" class="th" data-bview="${esc(f.id)}" aria-label="Agrandir"><img src="${esc(safe(URLS[f.id]||''))}" alt="${esc(f.nom)}"></button>`:`<a class="th pdf" href="${esc(safe(URLS[f.id]||''))}" download="${esc(f.nom)}.pdf">PDF</a>`}<div class="fm"><b>${esc(f.nom)}</b></div><div class="fa"><button type="button" class="edit" data-bfdel="${esc(f.id)}">Retirer</button></div></div>`).join('')}</div>`:''}</div>`}
 // appel
 const akey=(ds,cl)=>ds+'|'+cl;
-function appelSum(ds,cl){const a=S.appels[akey(ds,cl)];if(!a)return null;const v=Object.values(a.st||{});return{abs:v.filter(x=>x==='A').length,ret:v.filter(x=>x==='R').length,done:!!a.done}}
-function appelLab(ds,cl){const a=appelSum(ds,cl);return a?(a.abs||a.ret?`Appel · ${a.abs} abs.${a.ret?' '+a.ret+' ret.':''}`:'Appel fait'):'Faire l\'appel'}
+function appelSum(ds,cl){const a=S.appels[akey(ds,cl)];if(!a)return null;const v=Object.values(a.st||{});return{abs:v.filter(x=>x==='A').length,ina:v.filter(x=>x==='I').length,done:!!a.done}}
+function appelLab(ds,cl){const a=appelSum(ds,cl);return a?(a.abs||a.ina?`Appel · ${a.abs} abs.${a.ina?' · '+a.ina+' inapte'+(a.ina>1?'s':''):''}`:'Appel fait'):'Faire l\'appel'}
 let APD=null,APB=null;
 function openAppel(ds,cl,back){APD={ds,cl};APB=back||null;drawAppel();if(!$('bdlg').open)$('bdlg').showModal();$('bdlg').scrollTop=0}
-function drawAppel(){const {ds,cl}=APD,k=akey(ds,cl),el=eleves(cl),a=S.appels[k]||{st:{}},dp=dispOn(ds,cl),st=n=>a.st[n]||'P',isD=n=>dp.find(d=>same(d.eleve,n));
- const c={P:0,A:0,R:0};el.forEach(n=>c[st(n)]++);
+function drawAppel(){const {ds,cl}=APD,k=akey(ds,cl),el=eleves(cl),a=S.appels[k]||{st:{}},dp=dispOn(ds,cl),st=n=>a.st[n]==='A'||a.st[n]==='I'?a.st[n]:'P',isD=n=>dp.find(d=>same(d.eleve,n));
+ const c={P:0,A:0,I:0};el.forEach(n=>c[st(n)]++);
  $('bin').innerHTML=`<div><h2>Appel · <span class="ccl" style="${cst(cl)}">${esc(cl)}</span></h2><p class="mut" style="margin:4px 0 0">${esc(fd(ds,{weekday:'long',day:'numeric',month:'long'}))}</p></div>
- ${el.length?`<p style="margin:0;font-weight:700">${c.P} présent${c.P>1?'s':''} · ${c.A} absent${c.A>1?'s':''} · ${c.R} retard${c.R>1?'s':''}${dp.length?` · ${dp.length} dispensé${dp.length>1?'s':''}`:''}</p>
- <div>${el.map(n=>{const d=isD(n),x=st(n);return `<div class="lv"><span>${esc(n)}${d?` <span class="tag disp">Dispensé${d.inapt==='Partielle'?' partiel':''}</span>`:''}</span><div class="seg ap">${[['P','Prés.','Présent'],['A','Abs.','Absent'],['R','Ret.','En retard']].map(([v,l,t])=>`<button type="button" class="ap${v}" aria-pressed="${x===v}" title="${t}" data-ap="${v}" data-el="${esc(n)}">${l}</button>`).join('')}</div></div>`}).join('')}</div>
+ ${el.length?`<p style="margin:0;font-weight:700">${c.P} présent${c.P>1?'s':''} · ${c.A} absent${c.A>1?'s':''} · ${c.I} inapte${c.I>1?'s':''} ponctuel${c.I>1?'s':''}${dp.length?` · ${dp.length} dispensé${dp.length>1?'s':''}`:''}</p>
+ <div>${el.map(n=>{const d=isD(n),x=st(n);return `<div class="lv"><span>${esc(n)}${d?` <span class="tag disp">Dispensé${d.inapt==='Partielle'?' partiel':''}</span>`:''}</span><div class="seg ap">${[['P','Prés.','Présent'],['A','Abs.','Absent'],['I','Inapte','Inapte ponctuel']].map(([v,l,t])=>`<button type="button" class="ap${v}" aria-pressed="${x===v}" title="${t}" data-ap="${v}" data-el="${esc(n)}">${l}</button>`).join('')}</div></div>`}).join('')}</div>
  <p style="margin:0"><button type="button" class="ghost" id="ap-all">Tout le monde présent</button></p>`:'<div class="empty">Importez la liste des élèves de cette classe (onglet Élèves) pour faire l\'appel.</div>'}
  <div class="dbtn"><span></span><button type="button" class="add" id="ap-ok">${APB?'Terminé, revenir':'Terminé'}</button></div>`;
  $('bin').onchange=null;
@@ -770,17 +772,19 @@ const lopts=()=>S.lieux.map(l=>[l.id,l.nom]);
 const DEF={edt:{k:'edt',t:'Créneau hebdomadaire',f:[['jour','Jour','sel',()=>[1,2,3,4,5,6].map(i=>[String(i),DAYS[i]])],['sem','Semaines','sel',()=>[['','Toutes les semaines'],['P','Semaines paires uniquement'],['I','Semaines impaires uniquement']]],['debut','Début','time'],['fin','Fin','time'],['classe','Classe'],['activite','Activité (APSA)'],['lieu','Lieu','sel',lopts]]},
  seance:{k:'seances',t:'Séance',f:[['date','Date','date'],['classe','Classe'],['titre','Titre'],['contenu','Contenu de la séance','area'],['lieu','Lieu','sel',lopts]]},
  eval:{k:'evals',t:'Évaluation',f:[['date','Date','date'],['classe','Classe'],['activite','Activité'],['modalites','Modalités','area']]},
- reunion:{k:'reunions',t:'Événement',f:[['type','Type','sel',()=>ETY.map(x=>[x,x])],['date','Date','date'],['heure','Heure','time'],['titre','Objet'],['lieu','Lieu'],['notes','Notes','area']]},
+ reunion:{k:'reunions',t:'Événement',f:[['type','Type','sel',()=>ETY.map(x=>[x,x])],['date','Date','date'],['heure','Heure','time'],['titre','Objet'],['lieu','Lieu'],['notes','Notes','area'],['coul','Couleur dans la semaine','col']]},
  dispense:{k:'dispenses',t:'Élève dispensé',f:[['eleve','Nom de l\'élève'],['classe','Classe'],['debut','Début de la dispense','date'],['retour','Retour à la pratique','date'],['inapt','Inaptitude','sel',()=>[['Partielle','Partielle'],['Totale','Totale']]],['certif','Certificat médical','sel',()=>[['Reçu','Reçu et visé'],['Attendu','Attendu'],['Aucun','Aucun (dispense ponctuelle)']]],['transmis','Copie transmise à la vie scolaire','sel',()=>[['Non','Non'],['Oui','Oui']]],['remarque','Adaptations prévues (sans détail médical)','area']]},
  lieu:{k:'lieux',t:'Lieu de pratique',f:[['nom','Nom'],['type','Type','sel',()=>[['Couvert','Couvert'],['Extérieur','Extérieur']]],['adresse','Adresse'],['notes','Notes','area']]}};
 function openForm(ty,id,pre){const D=DEF[ty],it=id?S[D.k].find(x=>x.id===id):null;const v=it||{date:T,debut:T,jour:String(Math.min(Math.max(today.getDay(),1),5)),...(pre||{})};
  $('frm').innerHTML=`<h2>${it?'Modifier':'Ajouter'} : ${D.t}</h2>`+D.f.map(([n,l,ty2,o])=>{const val=esc(v[n]??'');
   if(ty2==='sel')return `<label>${l}<select name="${n}">${o().map(([a,b])=>`<option value="${esc(a)}" ${String(v[n])===String(a)?'selected':''}>${esc(b)}</option>`).join('')}</select></label>`;
   if(ty2==='area')return `<label>${l}<textarea name="${n}">${val}</textarea></label>`;
+  if(ty2==='col'){const cur=v[n]||EVC;return `<div class="fcol"><span>${l}</span><input type="hidden" name="${n}" value="${esc(cur)}"><div class="pal">${PAL.map(x=>`<button type="button" data-fc="${x}" style="background:${x}" aria-label="Couleur ${x}" aria-pressed="${x===cur}"></button>`).join('')}</div></div>`}
   return `<label>${l}<input name="${n}" type="${ty2||'text'}" value="${val}" ${n==='eleve'?'list="dl-el" autocomplete="off"':n==='classe'?'list="dl-cl" autocomplete="off"':''} ${['classe','eleve','nom','titre','date'].includes(n)?'required':''}></label>`}).join('')+
   `<datalist id="dl-cl">${S.classes.map(c=>`<option value="${esc(c.nom)}">`).join('')}</datalist><datalist id="dl-el">${S.classes.flatMap(c=>c.eleves.map(e=>`<option value="${esc((e.prenom+' '+e.nom).trim())}">${esc(c.nom)}</option>`)).join('')}</datalist>`+
   `<div class="dbtn">${it?'<button type="button" class="del" id="fdel">Supprimer</button>':'<span></span>'}<span style="display:flex;gap:8px"><button type="button" class="ghost" id="fcan">Annuler</button><button class="add" type="submit">Enregistrer</button></span></div>`;
  $('fcan').onclick=()=>$('dlg').close();
+ $('frm').querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{$('frm').querySelector('input[name=coul]').value=b.dataset.fc;$('frm').querySelectorAll('[data-fc]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
  if(it)$('fdel').onclick=e=>{if(e.currentTarget.dataset.ok){S[D.k]=S[D.k].filter(x=>x.id!==id);$('dlg').close();save()}else{e.currentTarget.dataset.ok=1;e.currentTarget.textContent='Confirmer la suppression'}};
  $('frm').onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData($('frm')));
   if(it)Object.assign(it,o);else S[D.k].push({id:ty[0]+Date.now().toString(36),...o});$('dlg').close();save()};
