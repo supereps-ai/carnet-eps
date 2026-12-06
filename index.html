@@ -273,6 +273,7 @@ dialog form{padding:20px;display:grid;gap:12px}
 dialog label{display:grid;gap:4px;font-size:14px;font-weight:600}
 dialog input,dialog select,dialog textarea{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);width:100%}
 dialog textarea{min-height:96px;resize:vertical}
+.dconf{display:grid;gap:8px}.dconf .del{text-align:left}
 .dbtn{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
 .del{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--track);color:var(--track);background:none;font-weight:600}
 .ghost{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:none;font-weight:600}
@@ -350,7 +351,7 @@ dialog textarea{min-height:96px;resize:vertical}
 {
 let S=JSON.parse(document.getElementById('state').textContent);
 try{const ls=JSON.parse(localStorage.getItem('eps-carnet')||'null');if(ls&&(ls.savedAt||0)>(S.savedAt||0))S=ls}catch(e){}
-S.pluie={};S.appels=S.appels||{};S.todo=S.todo&&S.todo.length?S.todo:[{id:'t1',nom:'À faire',items:[]}];S.classes=S.classes||[];S.bilans=S.bilans||[];S.sequences=S.sequences||[];S.comps=S.comps||{};S.dossiers=S.dossiers||[];
+S.pluie={};S.annul=S.annul||{};S.appels=S.appels||{};S.todo=S.todo&&S.todo.length?S.todo:[{id:'t1',nom:'À faire',items:[]}];S.classes=S.classes||[];S.bilans=S.bilans||[];S.sequences=S.sequences||[];S.comps=S.comps||{};S.dossiers=S.dossiers||[];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -418,7 +419,7 @@ const findBil=(ds,cl,apsa)=>S.bilans.find(b=>b.date===ds&&b.classe===cl&&(!apsa|
 // prochains événements datés d'un jour
 function isoWk(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));return 1+Math.floor((t-new Date(Date.UTC(t.getUTCFullYear(),0,1)))/864e5/7)}
 const parOf=ds=>isoWk(pd(ds))%2===0?'P':'I',SEML={P:'Sem. paires',I:'Sem. impaires'};
-function slotsOn(ds){const wd=pd(ds).getDay(),pr=parOf(ds);return S.edt.filter(e=>+e.jour===wd&&(!e.sem||e.sem===pr)).sort((a,b)=>a.debut.localeCompare(b.debut))}
+function slotsOn(ds){const wd=pd(ds).getDay(),pr=parOf(ds);return S.edt.filter(e=>+e.jour===wd&&(!e.sem||e.sem===pr)&&!S.annul[ds+'|'+e.id]).sort((a,b)=>a.debut.localeCompare(b.debut))}
 function dispOn(ds,cl){return S.dispenses.filter(d=>d.classe===cl&&d.debut<=ds&&d.retour>ds)}
 function coursRow(e,ds,showDate){const se=S.seances.find(s=>s.date===ds&&s.classe===e.classe);const ev=S.evals.find(v=>v.date===ds&&v.classe===e.classe);const dp=dispOn(ds,e.classe);const ext=isExt(se?.lieu||e.lieu),w=wxSlot(ds,e.debut,e.fin||e.debut),rain=ext&&(S.pluie[ds]||isWet(w));
  return `<div class="row"><div class="t">${esc(e.debut)}<small>${esc(e.fin)}</small></div><div>${(()=>{const sq=findSeqL(ds,e.classe,e.activite);return `<h3><span class="ccl" style="${cst(e.classe)}">${esc(e.classe)}</span> · ${esc(sq&&sq.l.L.titre?sq.l.L.titre:se?se.titre:e.activite)}</h3>${sq?`<p class="small" style="margin:2px 0 0;font-weight:700">${esc(sq.lab)} sur ${sq.tot} · ${esc(e.activite)}</p>`:''}${sq&&sq.l.L.obj?`<p class="idea"><b>Objectifs prioritaires :</b> ${esc(sq.l.L.obj).replace(/\n/g,' · ')}</p>`:''}`})()}<p class="mut">${esc(lname(se?.lieu||e.lieu))}${showDate?' · '+esc(fd(ds)):''}</p>${se&&se.contenu?`<p>${esc(se.contenu)}</p>`:''}<div>${ev?`<span class="tag ev">Évaluation ${esc(ev.activite)}</span>`:''}${ext?`<span class="tag ${rain?'rain':'ext'}">${esc(rain?(isWet(w)?`Pluie ${w.pp} % : prévoir un repli`:'Pluie annoncée : prévoir un repli'):'Extérieur'+(w?` · ${w.t}° · pluie ${w.pp} %`:''))}</span>`:''}${!ext&&w?`<span class="tag">${esc(w.t+'°')}</span>`:''}${dp.length?`<span class="tag disp">${dp.length} dispensé${dp.length>1?'s':''}</span>`:''}</div>${(()=>{const pb=objFor(ds,e.classe,e.activite);return pb?`<p class="idea"><b>Objectifs (bilan du ${esc(fd(pb.date,{day:'numeric',month:'short'}))}) :</b> ${esc(pb.idees)}</p>`:''})()}</div><div class="btns"><button class="edit ${appelSum(ds,e.classe)?'done':''}" data-appel="${esc(ds)}" data-cl="${esc(e.classe)}">${appelSum(ds,e.classe)?'Appel ✓':'Appel'}</button>${(()=>{const sq=findSeqL(ds,e.classe,e.activite);return sq?`<button class="edit done" data-seq="${esc(sq.q.id)}" data-bil="${esc(ds)}">Séquence</button>`:''})()}${(()=>{const bl=findBil(ds,e.classe,e.activite);return `<button class="edit ${bl?'done':''}" data-bil="${esc(ds)}" data-cl="${esc(e.classe)}" data-act="${esc(se?se.titre:e.activite)}" data-apsa="${esc(e.activite)}" data-ety="${se?'seance':'edt'}" data-eid="${esc(se?se.id:e.id)}">${bl?'Bilan fait':'Bilan'}</button>`})()}<button class="edit" data-ed="${se?'seance':'edt'}" data-id="${esc(se?se.id:e.id)}">${se?'Séance':'Modifier'}</button></div></div>`}
@@ -637,6 +638,17 @@ function openSeqForm(id,pre){const q=id?S.sequences.find(x=>x.id===id):null;cons
   else if(b.id==='sq-del'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer : supprimer la séquence';return}S.sequences=S.sequences.filter(x=>x!==q);save();$('bdlg').close()}};
  if(!$('bdlg').open)$('bdlg').showModal()}
 function micBtn(t){return DICT?`<button type="button" class="mic" data-mic="${t}">${micSvg}<span>Dicter</span></button>`:''}
+function bSlot(){return slotsOn(B.date).find(e=>e.classe===B.classe&&(B._ety!=='edt'||!B._eid||e.id===B._eid))}
+function drawDelCours(){const sl=bSlot();if(!sl){drawBilan();return}
+ $('bin').innerHTML=`<div><h2>Supprimer ce cours ?</h2><p style="margin:8px 0 0"><span class="ccl" style="${cst(sl.classe)}">${esc(sl.classe)}</span> · ${esc(sl.activite)}<br><b>${esc(fd(B.date,{weekday:'long',day:'numeric',month:'long'}))}</b>, ${esc(sl.debut)}${sl.fin?'–'+esc(sl.fin):''}</p></div>
+ <div class="dconf"><button type="button" class="del" id="dc-one">Supprimer seulement ce cours du ${esc(fd(B.date,{day:'numeric',month:'long'}))}</button><p class="small mut" style="margin:0">Le cours disparaît du planning ce jour-là uniquement (cours annulé, sortie…). Les autres semaines ne changent pas.</p>
+ <button type="button" class="del" id="dc-all">Supprimer ce créneau toutes les semaines</button><p class="small mut" style="margin:0">Le créneau du ${esc((DAYS[sl.jour]||'').toLowerCase())} ${esc(sl.debut)}${sl.sem?' ('+SEML[sl.sem].toLowerCase()+')':''} est retiré de l'emploi du temps type.</p></div>
+ <div class="dbtn"><span></span><button type="button" class="add" id="dc-no">Non, garder le cours</button></div>`;
+ $('bin').onchange=null;
+ $('bin').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='dc-no'){drawBilan();$('bdlg').scrollTop=0;return}
+  if(b.id==='dc-one')S.annul[B.date+'|'+sl.id]=true;else if(b.id==='dc-all')S.edt=S.edt.filter(x=>x!==sl);else return;
+  stopMic();for(const id of B._new){ASSETS&&ASSETS.delete(id).catch(()=>{})}B=null;$('bdlg').close();save()}}
 function drawBilan(){const el=eleves(B.classe),c=B.comps[bc];const n=c?(B.niv[c]||{}):{};
  const cnt=[0,0,0,0,0];el.forEach(x=>cnt[n[x]||0]++);
  const rec=B.apsa?objFor(B.date,B.classe,B.apsa):null,nx=B.apsa?nextOcc(B.classe,B.apsa,B.date):null;
@@ -650,7 +662,7 @@ function drawBilan(){const el=eleves(B.classe),c=B.comps[bc];const n=c?(B.niv[c]
   ${c?`${el.length?`<div class="bar" aria-hidden="true">${[1,2,3,4].map(i=>`<span class="lvl l${i}" style="width:${cnt[i]/el.length*100}%;padding:0;min-width:0;border-radius:0"></span>`).join('')}</div><p class="small mut" style="margin:0 0 6px">${[1,2,3,4].map(i=>LV[i]+' '+cnt[i]).join(' · ')} · non évalués ${cnt[0]}</p>`+el.map(x=>`<div class="lv"><span>${esc(x)}</span><div class="seg">${[1,2,3,4].map(i=>`<button type="button" class="l${i}" aria-pressed="${n[x]===i}" title="${LVN[i]}" data-lv="${i}" data-el="${esc(x)}">${LV[i]}</button>`).join('')}</div></div>`).join(''):'<div class="empty">Importez la liste de cette classe (onglet Élèves) pour évaluer chaque élève.</div>'}
   <p><button type="button" class="ghost" id="b-delc">Retirer « ${esc(c)} »</button></p>`:''}${bFiles()}</div>
  <div><div class="tah"><h3>Objectifs pour la séance suivante</h3>${micBtn('idees')}</div><p class="small mut" style="margin:0 0 6px">${nx?`Ils s'afficheront sur le prochain cours de ${esc(B.classe)} en ${esc(B.apsa)} : ${esc(fd(nx,{weekday:'long',day:'numeric',month:'long'}))}.`:B.apsa?`Ils s'afficheront sur le prochain cours de ${esc(B.classe)} en ${esc(B.apsa)} dès qu'il sera dans l'emploi du temps.`:''}</p><textarea id="b-idees" placeholder="ex. Travailler le service court, varier les trajectoires…">${esc(B.idees)}</textarea><p class="partial" data-p="idees"></p>${DICT?'':'<p class="note">Pour dicter sur téléphone, utilisez la touche micro de votre clavier.</p>'}</div>
- <div class="dbtn">${B._ex?'<button type="button" class="del" id="b-del">Supprimer</button>':'<span></span>'}<span style="display:flex;gap:8px"><button type="button" class="ghost" id="b-can">Fermer</button><button type="button" class="add" id="b-ok">Enregistrer</button></span></div>`;
+ <div class="dbtn"><span style="display:flex;gap:8px;flex-wrap:wrap">${bSlot()?'<button type="button" class="del" id="b-delcours">Supprimer le cours</button>':''}${B._ex?'<button type="button" class="del" id="b-del">Supprimer le bilan</button>':''}</span><span style="display:flex;gap:8px"><button type="button" class="ghost" id="b-can">Fermer</button><button type="button" class="add" id="b-ok">Enregistrer</button></span></div>`;
  const keep=bKeep;
  $('b-newc').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('b-addc').click()}};
  $('bin').onchange=async e=>{const t=e.target;if(t.id!=='b-cam'&&t.id!=='b-file')return;const fs=[...t.files];t.value='';if(!fs.length||!ASSETS)return;let ok=0,ko=0;
@@ -666,6 +678,7 @@ function drawBilan(){const el=eleves(B.classe),c=B.comps[bc];const n=c?(B.niv[c]
   else if(b.dataset.mic)toggleMic(b);
   else if(b.dataset.bview){const v=$('viewer');v.querySelector('img').src=URLS[b.dataset.bview]||'';v.hidden=false}
   else if(b.dataset.bfdel){const id=b.dataset.bfdel;B.files=B.files.filter(f=>f.id!==id);if(B._new.includes(id)){B._new=B._new.filter(x=>x!==id);ASSETS&&ASSETS.delete(id).catch(()=>{})}else B._del.push(id);bRedraw()}
+  else if(b.id==='b-delcours'){keep();drawDelCours();$('bdlg').scrollTop=0}
   else if(b.id==='b-can'){stopMic();for(const id of B._new){ASSETS&&ASSETS.delete(id).catch(()=>{})}bDone()}
   else if(b.id==='b-back'){stopMic();for(const id of B._new){ASSETS&&ASSETS.delete(id).catch(()=>{})}bDone()}
   else if(b.id==='b-seq'){stopMic();for(const id of B._new){ASSETS&&ASSETS.delete(id).catch(()=>{})}openSeq(b.dataset.q,B.date)}
@@ -839,7 +852,7 @@ function openLoc(msg,res){const cur=S.geo&&S.geo.nom||S.ville||'';
     {enableHighAccuracy:false,timeout:15000,maximumAge:600000})}};
  if(!$('bdlg').open)$('bdlg').showModal()}
 $('reset').onclick=e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer : tout effacer';return}
- Object.assign(S,{demo:false,dossiers:S.dossiers,classes:[],bilans:[],comps:{},lieux:[],edt:[],seances:[],evals:[],reunions:[],dispenses:[],pluie:{}});b.textContent='Vider les exemples';delete b.dataset.ok;save()};
+ Object.assign(S,{demo:false,dossiers:S.dossiers,classes:[],bilans:[],comps:{},lieux:[],edt:[],seances:[],evals:[],reunions:[],dispenses:[],pluie:{},annul:{}});b.textContent='Vider les exemples';delete b.dataset.ok;save()};
 // fichiers sur le téléphone (IndexedDB)
 let DBP=null;const idb=()=>DBP||(DBP=new Promise((res,rej)=>{const q=indexedDB.open('eps-carnet',1);q.onupgradeneeded=()=>q.result.createObjectStore('files');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
 const tx=async(mode,fn)=>{const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('files',mode);const q=fn(t.objectStore('files'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
