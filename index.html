@@ -49,6 +49,11 @@ button{cursor:pointer}
 .pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:99px;border:2px solid rgba(255,255,255,.8);background:transparent;color:#fff;font-weight:600;text-decoration:none}
 .pill.on{background:#fff;color:var(--track)}
 .pill svg{width:18px;height:18px}
+.wxi{display:flex;align-items:center;gap:12px;width:100%;margin-top:4px;padding:10px 14px;border-radius:14px;background:rgba(0,0,0,.18);color:#fff;font-size:17px;line-height:1.35}
+.wxi svg{width:26px;height:26px;flex:none}
+.wxi b{font-weight:700}
+.wxi.alert{background:#fff;color:var(--rain)}
+.wxi.alert .rep{display:inline-block;margin-top:2px;font-weight:800}
 </style>
 <header class="hero" data-app>
  <div class="wrap">
@@ -335,7 +340,7 @@ dialog textarea{min-height:96px;resize:vertical}
 {
 let S=JSON.parse(document.getElementById('state').textContent);
 try{const ls=JSON.parse(localStorage.getItem('eps-carnet')||'null');if(ls&&(ls.savedAt||0)>(S.savedAt||0))S=ls}catch(e){}
-S.classes=S.classes||[];S.bilans=S.bilans||[];S.sequences=S.sequences||[];S.comps=S.comps||{};S.dossiers=S.dossiers||[];
+S.pluie={};S.classes=S.classes||[];S.bilans=S.bilans||[];S.sequences=S.sequences||[];S.comps=S.comps||{};S.dossiers=S.dossiers||[];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -408,9 +413,15 @@ function renderHero(){$('hdate').textContent=today.toLocaleDateString('fr-FR',{w
  const now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes());let nx=null;
  for(let i=0;i<14&&!nx;i++){const ds=iso(add(today,i));const s=slotsOn(ds).find(e=>i>0||e.fin>hm);if(s)nx={e:s,ds,i}}
  $('next').innerHTML=nx?`<span class="num">${esc(nx.e.debut)}</span><span class="lbl">${nx.i===0?(nx.e.debut<=hm?esc('En cours jusqu\'à '+nx.e.fin):'Prochain cours aujourd\'hui'):esc('Prochain cours '+(nx.i===1?'demain':fd(nx.ds,{weekday:'long',day:'numeric'})))}<b>${esc(nx.e.classe)} · ${esc(nx.e.activite)}</b>${esc(lname(nx.e.lieu))}</span>`:'<span class="lbl">Aucun cours prévu dans les deux semaines.</span>';
- const ds=nx?nx.ds:T,on=!!S.pluie[ds],v=S.ville||'',w=nx?wxSlot(nx.ds,nx.e.debut,nx.e.fin||nx.e.debut):null,dd=WX&&WX.D&&WX.D[ds];
- $('wx').innerHTML=`<button class="pill ${on?'on':''}" id="rain" data-d="${ds}">${drop}${on?'Pluie annoncée':'Pluie ?'} · ${esc(ds===T?'aujourd\'hui':fd(ds,{weekday:'long'}))}</button><button class="pill" data-loc="">${pin}${esc(S.geo&&S.geo.nom||S.ville||'Choisir ma ville')}</button>${w?`<span class="pill on">${esc(w.t+'° · pluie '+w.pp+' %'+(w.mm?' · '+w.mm+' mm':''))} pendant le cours</span>`:dd?`<span class="pill on">${esc(Math.round(dd.min)+'° / '+Math.round(dd.max)+'° · pluie '+dd.pp+' %')}</span>`:''}${WX&&WX.err&&!S.geo?`<button class="pill" data-loc="">${esc(v+' : commune introuvable, changer')}</button>`:''}`;
- $('rain').onclick=e=>{const d=e.currentTarget.dataset.d;if(S.pluie[d])delete S.pluie[d];else S.pluie[d]=true;save()}}
+ const ds=nx?nx.ds:T,v=S.ville||'',w=nx?wxSlot(nx.ds,nx.e.debut,nx.e.fin||nx.e.debut):null,dd=WX&&WX.D&&WX.D[ds];
+ const sun='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
+ let info='';
+ if(nx&&(w||dd)){const se=S.seances.find(x=>x.date===nx.ds&&x.classe===nx.e.classe),lid=se&&se.lieu||nx.e.lieu,ext=isExt(lid),wet=w?isWet(w):dd.pp>=60,alert=ext&&wet;
+  const jr=nx.i===0?'Aujourd\'hui':nx.i===1?'Demain':fd(nx.ds,{weekday:'long'}).replace(/^./,c=>c.toUpperCase());
+  const meteo=w?`${w.t}° · pluie ${w.pp} %${w.mm?' ('+w.mm+' mm)':''}`:`${Math.round(dd.min)}° à ${Math.round(dd.max)}° · pluie ${dd.pp} %`;
+  info=`<div class="wxi ${alert?'alert':''}">${wet?drop:sun}<span><b>${esc(jr+' '+nx.e.debut.replace(':','h').replace(/h00$/,'h'))}</b> · ${esc(meteo)}<br>${esc(lname(lid)||'Lieu non précisé')} (${ext?'extérieur':'couvert'})${alert?'<br><span class="rep">→ Prévoir un repli</span>':''}</span></div>`}
+ $('wx').innerHTML=`${info}<button class="pill" data-loc="">${pin}${esc(S.geo&&S.geo.nom||S.ville||'Choisir ma ville pour la météo')}</button>${WX&&WX.err&&!S.geo?`<button class="pill" data-loc="">${esc(v+' : commune introuvable, changer')}</button>`:''}`;
+ }
 function renderJour(){const sl=slotsOn(T);
  $('j-cours').innerHTML=sl.length?sl.map(e=>coursRow(e,T)).join(''):'<div class="empty">Pas de cours aujourd\'hui. Le prochain est affiché en haut.</div>';
  const dw=today.getDay(),wkEnd=iso(add(today,(dw===0?0:7-dw)+(dw===5||dw===6||dw===0?7:0))),nextW=dw===5||dw===6||dw===0;
