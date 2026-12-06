@@ -100,6 +100,22 @@ main{padding:22px 0 10px}
 .sqb textarea{min-height:84px}
 .sqprev{background:var(--bg);border-radius:10px;padding:10px 12px;border:1px solid var(--line)}.sqprev p{margin:4px 0 8px}
 .sqact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.aseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-bottom:14px}
+.aseg button{min-height:42px;border:0;border-radius:9px;background:none;font-weight:700;color:var(--mut)}
+.aseg button.on{background:var(--ink);color:var(--bg)}
+.aday{font:700 15px/1.2 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--mut);margin:18px 0 6px;display:flex;gap:8px;align-items:baseline}
+.aday b{color:var(--track)}
+.arow{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;align-items:start;width:100%;padding:12px 4px;border:0;border-top:1px solid var(--line);background:none;text-align:left}
+.arow .h{font:700 21px/1.1 "Barlow Condensed",sans-serif}
+.arow h3{font-size:20px}
+.arow p{margin:4px 0 0;font-size:15px;color:var(--mut)}
+.etag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--ec);color:#fff;margin-right:6px}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));width:62px;height:62px;border-radius:50%;border:0;background:var(--track);color:#fff;font:400 38px/1 Barlow,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.28);z-index:6}
+.fab[aria-expanded=true]{transform:rotate(45deg);background:var(--ink)}
+.fabm{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(156px + env(safe-area-inset-bottom));display:grid;gap:8px;z-index:6}
+.fabm[hidden]{display:none}
+.fabm button,.fabm label{min-height:50px;padding:0 20px;border-radius:99px;border:0;background:var(--ink);color:var(--bg);font-weight:700;display:flex;align-items:center;justify-content:flex-end;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#v-agenda{padding-bottom:90px}
 .cchip{min-height:40px;padding:0 14px;border-radius:99px;border:0;background:var(--cc);color:var(--ci);font-weight:700}
 .edit{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:600;font-size:15px;padding:0 12px}
 .empty{padding:18px;border:2px dashed var(--line);border-radius:12px;color:var(--mut);text-align:center}
@@ -193,10 +209,12 @@ label.add.imp{display:inline-flex;align-items:center;cursor:pointer}
  </section>
 
  <section class="view" id="v-agenda">
-  <div class="sechead"><h2>Agenda</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="add imp" for="ics">Importer Pronote</label><button class="add" data-new="seance">+ Séance</button><button class="add" data-new="eval">+ Éval</button><button class="add" data-new="reunion">+ Événement</button></div></div>
-  <div class="chips" id="afilt"></div>
-  <input class="search" id="asearch" type="search" placeholder="Rechercher une classe, une activité…" aria-label="Rechercher">
+  <div class="sechead"><h2>Événements</h2><button class="nav2" id="aloupe" aria-label="Rechercher" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></div>
+  <div class="aseg" id="afilt"></div>
+  <input class="search" id="asearch" type="search" placeholder="Rechercher un événement, un lieu…" aria-label="Rechercher" hidden>
   <div id="alist"></div>
+  <div class="fabm" id="fabm" hidden><button data-new="reunion">Nouvel événement</button><label for="ics">Importer depuis Pronote</label></div>
+  <button class="fab" id="fab" aria-label="Ajouter" aria-expanded="false">+</button>
  </section>
 
  <section class="view" id="v-disp">
@@ -438,18 +456,18 @@ function renderSemaine(){const mon=add(today,(today.getDay()===0?1:today.getDay(
    return `<div class="row" style="${fin?'opacity:.6':''}"><div class="t">${done}<small>sur ${act.length}</small></div><div><h3><span class="ccl" style="${cst(q.classe)}">${esc(q.classe)}</span> · ${esc(q.apsa)}</h3><p class="mut">${fin?'Terminée':'Du '+esc(fd(q.debut,{day:'numeric',month:'short'}))+(ev1?' · évaluation le '+esc(fd(ev1.ds,{day:'numeric',month:'short'})):'')} · ${act.length-nE} leçons + ${nE} éval.</p><div class="sqbar" style="${cst(q.classe)};margin-top:6px"><span style="width:${act.length?Math.round(done/act.length*100):0}%"></span></div></div><button class="edit" data-seq="${esc(q.id)}">Ouvrir</button></div>`}).join(''):'<div class="empty">Créez une séquence pour chaque classe et activité : leçon 1, date d\'évaluation, et l\'échéancier se construit tout seul.</div>'}
  const ed=[...S.edt].sort((a,b)=>(a.jour+a.debut).localeCompare(b.jour+b.debut));
  $('edt-list').innerHTML=ed.length?ed.map(e=>`<div class="row"><div class="t">${esc(e.debut)}<small>${esc(DAYS[e.jour]||'')}</small></div><div><h3><span class="ccl" style="${cst(e.classe)}">${esc(e.classe)}</span> · ${esc(e.activite)}</h3><p class="mut">${esc(e.debut)}–${esc(e.fin)} · ${esc(lname(e.lieu))}</p></div><button class="edit" data-ed="edt" data-id="${esc(e.id)}">Modifier</button></div>`).join(''):'<div class="empty">Ajoutez vos créneaux hebdomadaires.</div>'}
-let af='tout';
-function renderAgenda(){const F=[['tout','Tout'],['seance','Séances'],['eval','Évaluations'],['reunion','Événements'],['bilan','Bilans'],['passe','Passés']];
- $('afilt').innerHTML=F.map(([k,l])=>`<button class="chip ${af===k?'on':''}" data-af="${k}">${l}</button>`).join('');
+let af='avenir';
+const ECOL={'Réunion':'#1f5fbf','Conseil de classe':'#8e44ad','Sortie scolaire':'#2e9e5b','Compétition / UNSS':'#d2492a','Rencontre parents-professeurs':'#f08a24','Formation':'#14a3a3','Autre':'#5c6b7a'};
+function renderAgenda(){
+ $('afilt').innerHTML=[['avenir','À venir'],['passe','Passés']].map(([k,l])=>`<button class="${af===k?'on':''}" data-af="${k}">${l}</button>`).join('');
  const q=$('asearch').value.trim().toLowerCase();
- let it=[...S.seances.map(s=>({cl:s.classe,ty:'seance',d:s.date,h:'',t:`${s.classe} · ${s.titre}`,s:[lname(s.lieu),s.contenu].filter(Boolean).join(' · '),id:s.id})),...S.evals.map(v=>({cl:v.classe,ty:'eval',d:v.date,h:'',t:`${v.classe} · ${v.activite}`,s:v.modalites,id:v.id})),...S.reunions.map(r=>({ty:'reunion',lab:r.type,d:r.date,h:r.heure,t:r.titre,s:[r.lieu,r.notes].filter(Boolean).join(' · '),id:r.id}))];
- it=it.filter(x=>af==='passe'?x.d<T:x.d>=T&&(af==='tout'||x.ty===af));
- if(af==='bilan')it=S.bilans.map(b=>({ty:'bilan',d:b.date,h:'',t:`${b.classe} · ${b.activite||'Séance'}`,s:[b.bilan,b.idees&&'Idées : '+b.idees].filter(Boolean).join(' · '),id:b.id,cl:b.classe}));
- it=it.filter(x=>!q||(x.t+' '+x.s).toLowerCase().includes(q));
- it.sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h)*(af==='passe'?-1:1));
- if(af==='bilan')it.reverse();
- const L={seance:['','Séance'],eval:['ev','Évaluation'],reunion:['reu','Réunion'],bilan:['','Bilan']};
- $('alist').innerHTML=it.length?it.map(x=>`<div class="row"><div class="t">${esc(fd(x.d,{day:'numeric',month:'short'}))}<small>${esc(fd(x.d,{weekday:'short'}))}${x.h?' '+esc(x.h):''}</small></div><div>${x.cl?`<span class="tag ccl" style="${cst(x.cl)}">${esc(x.cl)}</span>`:''}<span class="tag ${L[x.ty][0]}">${esc(x.lab||L[x.ty][1])}</span><h3>${esc(x.t)}</h3>${x.s?`<p class="mut">${esc(x.s)}</p>`:''}</div>${x.ty==='bilan'?`<button class="edit done" data-bil="${esc(x.d)}" data-cl="${esc(x.cl)}" data-bid="${esc(x.id)}">Ouvrir</button>`:`<button class="edit" data-ed="${x.ty}" data-id="${esc(x.id)}">Modifier</button>`}</div>`).join(''):'<div class="empty">Aucun élément.</div>'}
+ let it=S.reunions.filter(r=>r.date&&(af==='passe'?r.date<T:r.date>=T)).filter(r=>!q||[r.titre,r.type,r.lieu,r.notes].join(' ').toLowerCase().includes(q));
+ it.sort((a,b)=>((a.date+(a.heure||''))).localeCompare(b.date+(b.heure||''))*(af==='passe'?-1:1));
+ const tom=iso(add(today,1));let last='',h='';
+ for(const r of it){if(r.date!==last){last=r.date;h+=`<div class="aday">${esc(fd(r.date,{weekday:'long',day:'numeric',month:'long'}))}${r.date===T?'<b>Aujourd\'hui</b>':r.date===tom?'<b>Demain</b>':''}</div>`}
+  const ty=r.type||'Réunion';
+  h+=`<button class="arow" data-ed="reunion" data-id="${esc(r.id)}"><span class="h">${esc(r.heure||'—')}</span><span><h3>${esc(r.titre||ty)}</h3><p><span class="etag" style="--ec:${ECOL[ty]||ECOL.Autre}">${esc(ty)}</span>${esc(r.lieu||'')}</p></span></button>`}
+ $('alist').innerHTML=h||`<div class="empty">${q?'Aucun événement ne correspond à la recherche.':af==='passe'?'Aucun événement passé.':'Aucun événement à venir. Touchez + pour en ajouter un ou importer votre agenda Pronote.'}</div>`}
 let df='';
 function renderClasses(){const cs=[...S.classes].sort((a,b)=>a.nom.localeCompare(b.nom,'fr',{numeric:true}));
  $('clist').innerHTML=cs.length?cs.map(c=>{const dp=S.dispenses.filter(d=>d.classe===c.nom&&d.debut<=T&&d.retour>T);
@@ -736,6 +754,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.df!==undefined){df=b.dataset.df;renderDisp()}});
 $('wprev').onclick=()=>{wk--;renderSemaine()};$('wnext').onclick=()=>{wk++;renderSemaine()};
 $('asearch').oninput=renderAgenda;
+$('aloupe').onclick=()=>{const i=$('asearch'),o=i.hidden;i.hidden=!o;$('aloupe').setAttribute('aria-expanded',o);if(o)i.focus();else{i.value='';renderAgenda()}};
+const fabShow=o=>{$('fabm').hidden=!o;$('fab').setAttribute('aria-expanded',o)};
+$('fab').onclick=e=>{e.stopPropagation();fabShow($('fabm').hidden)};
+document.addEventListener('click',e=>{if(!e.target.closest('#fab'))fabShow(false)});
 // choix de la localisation météo
 function setGeo(g){S.geo=g;S.ville=g.nom;WX=null;save();loadWx(true);$('bdlg').close()}
 function openLoc(msg,res){const cur=S.geo&&S.geo.nom||S.ville||'';
