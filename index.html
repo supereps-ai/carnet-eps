@@ -124,6 +124,8 @@ main{padding:22px 0 10px}
 .seg button[aria-pressed=true].apP{background:#2e9e5b;color:#fff;border-color:transparent}
 .seg button[aria-pressed=true].apA{background:var(--track);color:#fff;border-color:transparent}
 .seg button[aria-pressed=true].apI{background:var(--bib);color:#1b1714;border-color:transparent}
+.seg button[aria-pressed=true].apC{background:#8e44ad;color:#fff;border-color:transparent}
+.seg.ap button{line-height:1.1}
 .td{display:grid;grid-template-columns:30px minmax(0,1fr) 44px;align-items:center;gap:6px;padding:4px 0;border-top:1px solid var(--line)}
 .td:last-of-type{border-bottom:1px solid var(--line)}
 .td input{width:24px;height:24px;margin:0;accent-color:var(--track)}
@@ -240,6 +242,7 @@ label.add.imp{display:inline-flex;align-items:center;cursor:pointer}
   <input type="file" id="ics" accept=".ics,text/calendar" hidden>
   <div id="impbox"></div>
   <div id="clist" class="sec"></div>
+  <div class="sec"><div class="sechead"><h2>Oublis de carnet</h2></div><div class="chips" id="carfilt"></div><div id="carlist"></div></div>
   <div class="sec" style="margin-top:8px"><div class="sechead"><h2>Emploi du temps type</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="add imp" for="ics">Importer Pronote</label><button class="add" data-new="edt">+ Créneau</button></div></div><p class="note" style="margin-top:0">Dans votre espace Pronote : Emploi du temps, icône iCal, puis téléchargez le fichier .ics et ouvrez-le ici. Refaites l'import après chaque changement d'emploi du temps.</p><div id="edt-list"></div></div>
   <div class="sechead"><h2>Élèves dispensés</h2><button class="add" data-new="dispense">+ Dispense</button></div>
   <div class="chips" id="dfilt"></div>
@@ -299,12 +302,12 @@ dialog textarea{min-height:96px;resize:vertical}
 .lv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
 .seg{display:flex;gap:4px}
 .seg button{min-width:44px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:13px;padding:0 4px}
-.seg button[aria-pressed=true].l1{background:var(--track);color:#fff;border-color:transparent}
-.seg button[aria-pressed=true].l2{background:var(--bib);color:#1b1714;border-color:transparent}
-.seg button[aria-pressed=true].l3{background:var(--court);color:#fff;border-color:transparent}
-.seg button[aria-pressed=true].l4{background:#2e9e5b;color:#fff;border-color:transparent}
+.seg button[aria-pressed=true].l1{background:#d62828;color:#fff;border-color:transparent}
+.seg button[aria-pressed=true].l2{background:#f5c400;color:#1b1714;border-color:transparent}
+.seg button[aria-pressed=true].l3{background:#8fd17a;color:#1b1714;border-color:transparent}
+.seg button[aria-pressed=true].l4{background:#1e6b3a;color:#fff;border-color:transparent}
 .lvl{display:inline-block;min-width:38px;text-align:center;padding:2px 6px;border-radius:6px;font-weight:700;font-size:13px}
-.lvl.l1{background:var(--track);color:#fff}.lvl.l2{background:var(--bib);color:#1b1714}.lvl.l3{background:var(--court);color:#fff}.lvl.l4{background:#2e9e5b;color:#fff}
+.lvl.l1{background:#d62828;color:#fff}.lvl.l2{background:#f5c400;color:#1b1714}.lvl.l3{background:#8fd17a;color:#1b1714}.lvl.l4{background:#1e6b3a;color:#fff}
 .bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line);margin:6px 0 2px}
 .bar span{display:block}
 .suivi{border-collapse:collapse;width:100%;font-size:14px}
@@ -459,7 +462,7 @@ function weekGrid(mon,idx){
    const ob=objFor(ds,e.classe,e.activite),bl=findBil(ds,e.classe,e.activite),sq=findSeqL(ds,e.classe,e.activite),oq=sq?null:S.sequences.find(q=>q.classe===e.classe&&same(q.apsa,e.activite)&&((q.lecons||{})[ds]||{}).off);
    if(oq){it.push({s,e:isNaN(f)||f<=s?s+1:f,c:'wb off',st:cst(e.classe),da:`data-seq="${esc(oq.id)}" data-bil="${esc(ds)}"`,h:`<b>${esc(e.classe)}</b><span class="act">${esc(e.activite)}</span><small>${esc(e.debut)}${e.fin?'–'+esc(e.fin):''}</small><i class="offt">Pas cours</i>`});return}
    it.push({s,e:isNaN(f)||f<=s?s+1:f,c:'wb',st:cst(e.classe),da:`data-bil="${esc(ds)}" data-cl="${esc(e.classe)}" data-act="${esc(se?se.titre:e.activite)}" data-apsa="${esc(e.activite)}" data-ety="${se?'seance':'edt'}" data-eid="${esc(se?se.id:e.id)}"${sq?` data-seq="${esc(sq.q.id)}"`:''}`,
-    h:`<b>${esc(e.classe)}</b><span class="act">${sq?esc(sq.short+'/'+sq.tot+' · '+(sq.l.L.titre||e.activite)):esc(se?se.titre:e.activite)}</span>${ob?`<small class="obj">Objectif : ${esc(ob.idees)}</small>`:''}<small>${esc(e.debut)}${e.fin?'–'+esc(e.fin):''}</small><small class="loc">${esc(lname(lid))}</small>${bl?'<i class="ok">Bilan fait</i>':''}${ev||(sq&&sq.l.ev)?'<i class="ev">Éval</i>':''}${rain?'<i class="rain">Pluie</i>':ext?'<i>Ext.</i>':''}${dp?`<i>${dp} disp.</i>`:''}${(()=>{const a=appelSum(ds,e.classe);return a&&(a.abs||a.ina)?`<i>${a.abs?a.abs+' abs.':''}${a.abs&&a.ina?' · ':''}${a.ina?a.ina+' inapte'+(a.ina>1?'s':''):''}</i>`:a&&a.done?'<i class="ok">Appel ✓</i>':''})()}`})});
+    h:`<b>${esc(e.classe)}</b><span class="act">${sq?esc(sq.short+'/'+sq.tot+' · '+(sq.l.L.titre||e.activite)):esc(se?se.titre:e.activite)}</span>${ob?`<small class="obj">Objectif : ${esc(ob.idees)}</small>`:''}<small>${esc(e.debut)}${e.fin?'–'+esc(e.fin):''}</small><small class="loc">${esc(lname(lid))}</small>${bl?'<i class="ok">Bilan fait</i>':''}${ev||(sq&&sq.l.ev)?'<i class="ev">Éval</i>':''}${rain?'<i class="rain">Pluie</i>':ext?'<i>Ext.</i>':''}${dp?`<i>${dp} disp.</i>`:''}${(()=>{const a=appelSum(ds,e.classe);return a&&(a.abs||a.ina||a.car)?`<i>${[a.abs?a.abs+' abs.':'',a.car?a.car+' carnet'+(a.car>1?'s':''):'',a.ina?a.ina+' inapte'+(a.ina>1?'s':''):''].filter(Boolean).join(' · ')}</i>`:a&&a.done?'<i class="ok">Appel ✓</i>':''})()}`})});
   S.reunions.filter(r=>evOn(r,ds)).forEach(r=>{const multi=evD2(r)!==r.date,s=tm(r.heure);if(multi||isNaN(s)){allday.push(r);return}const[a,b]=evSpan(r,ds);
    it.push({s:a,e:b,c:'wb reu',st:ecst(r),da:`data-ed="reunion" data-id="${esc(r.id)}"`,h:`<b>${esc(r.titre)}</b><small>${esc(r.heure)}${r.heureFin?'–'+esc(r.heureFin):''}${r.lieu?' · '+esc(r.lieu):''}</small>`})});
   return{ds,it:lay(it),allday}});
@@ -525,7 +528,15 @@ function renderImport(){if(!IMP){$('impbox').innerHTML='';return}
 $('csv').onchange=async e=>{const f=e.target.files[0];if(!f)return;const buf=await f.arrayBuffer();let txt;
  try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(err){txt=new TextDecoder('windows-1252').decode(buf)}
  const rows=parseCSV(txt);e.target.value='';if(!rows.length){$('impbox').innerHTML='<div class="empty">Fichier vide ou illisible.</div>';return}buildImport(rows,f.name)};
-function renderDisp(){renderClasses();const cls=[...new Set(S.dispenses.map(d=>d.classe))].sort();
+let cf='';
+function renderCarnets(){const m={};for(const k in S.appels){const i=k.indexOf('|'),ds=k.slice(0,i),cl=k.slice(i+1),st=(S.appels[k]||{}).st||{};for(const n in st)if(st[n]==='C'){const key=cl+'|'+n;(m[key]=m[key]||{cl,n,d:[]}).d.push(ds)}}
+ const all=Object.values(m),cls=[...new Set(all.map(x=>x.cl))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));if(cf&&!cls.includes(cf))cf='';
+ $('carfilt').innerHTML=cls.length>1?['',...cls].map(c=>`<button class="chip ${cf===c?'on':''}" data-cf="${esc(c)}">${c?esc(c):'Toutes les classes'}</button>`).join(''):'';
+ const l=all.filter(x=>!cf||x.cl===cf).sort((a,b)=>a.cl.localeCompare(b.cl,'fr',{numeric:true})||b.d.length-a.d.length||a.n.localeCompare(b.n,'fr'));
+ let h='',last='';for(const x of l){x.d.sort().reverse();if(x.cl!==last){last=x.cl;const tot=l.filter(y=>y.cl===x.cl).reduce((s,y)=>s+y.d.length,0);h+=`<div class="aday"><span class="ccl" style="${cst(x.cl)}">${esc(x.cl)}</span> ${tot} oubli${tot>1?'s':''}</div>`}
+  h+=`<div class="row"><div class="t">${x.d.length}<small>oubli${x.d.length>1?'s':''}</small></div><div><h3>${esc(x.n)}</h3><div>${x.d.map(ds=>`<span class="tag">${esc(fd(ds,{weekday:'short',day:'numeric',month:'short'}))}</span>`).join('')}</div></div><span></span></div>`}
+ $('carlist').innerHTML=h||'<div class="empty">Aucun oubli de carnet noté. Ils apparaissent ici dès que vous cochez « Oubli carnet » pendant l\'appel.</div>'}
+function renderDisp(){renderClasses();renderCarnets();const cls=[...new Set(S.dispenses.map(d=>d.classe))].sort();
  $('dfilt').innerHTML=['',...cls].map(c=>`<button class="chip ${df===c?'on':''}" data-df="${esc(c)}">${c?esc(c):'Toutes les classes'}</button>`).join('');
  const l=S.dispenses.filter(d=>!df||d.classe===df).sort((a,b)=>((a.retour<=T)-(b.retour<=T))||a.retour.localeCompare(b.retour));
  $('dlist').innerHTML=l.length?l.map(dRow).join(''):'<div class="empty">Aucun élève dispensé.</div>'}
@@ -633,15 +644,15 @@ function bFiles(){const fs=B.files||[],safe=u=>/^blob:/.test(u)?u:'#';
   ${fs.length?`<div class="files">${fs.map(f=>`<div class="fc">${/^image\//.test(f.ct)?`<button type="button" class="th" data-bview="${esc(f.id)}" aria-label="Agrandir"><img src="${esc(safe(URLS[f.id]||''))}" alt="${esc(f.nom)}"></button>`:`<a class="th pdf" href="${esc(safe(URLS[f.id]||''))}" download="${esc(f.nom)}.pdf">PDF</a>`}<div class="fm"><b>${esc(f.nom)}</b></div><div class="fa"><button type="button" class="edit" data-bfdel="${esc(f.id)}">Retirer</button></div></div>`).join('')}</div>`:''}</div>`}
 // appel
 const akey=(ds,cl)=>ds+'|'+cl;
-function appelSum(ds,cl){const a=S.appels[akey(ds,cl)];if(!a)return null;const v=Object.values(a.st||{});return{abs:v.filter(x=>x==='A').length,ina:v.filter(x=>x==='I').length,done:!!a.done}}
-function appelLab(ds,cl){const a=appelSum(ds,cl);return a?(a.abs||a.ina?`Appel · ${a.abs} abs.${a.ina?' · '+a.ina+' inapte'+(a.ina>1?'s':''):''}`:'Appel fait'):'Faire l\'appel'}
+function appelSum(ds,cl){const a=S.appels[akey(ds,cl)];if(!a)return null;const v=Object.values(a.st||{});return{abs:v.filter(x=>x==='A').length,ina:v.filter(x=>x==='I').length,car:v.filter(x=>x==='C').length,done:!!a.done}}
+function appelLab(ds,cl){const a=appelSum(ds,cl);return a?(a.abs||a.ina||a.car?`Appel · ${a.abs} abs.${a.car?' · '+a.car+' oubli'+(a.car>1?'s':'')+' carnet':''}${a.ina?' · '+a.ina+' inapte'+(a.ina>1?'s':''):''}`:'Appel fait'):'Faire l\'appel'}
 let APD=null,APB=null;
 function openAppel(ds,cl,back){APD={ds,cl};APB=back||null;drawAppel();if(!$('bdlg').open)$('bdlg').showModal();$('bdlg').scrollTop=0}
-function drawAppel(){const {ds,cl}=APD,k=akey(ds,cl),el=eleves(cl),a=S.appels[k]||{st:{}},dp=dispOn(ds,cl),st=n=>a.st[n]==='A'||a.st[n]==='I'?a.st[n]:'P',isD=n=>dp.find(d=>same(d.eleve,n));
- const c={P:0,A:0,I:0};el.forEach(n=>c[st(n)]++);
+function drawAppel(){const {ds,cl}=APD,k=akey(ds,cl),el=eleves(cl),a=S.appels[k]||{st:{}},dp=dispOn(ds,cl),st=n=>['A','I','C'].includes(a.st[n])?a.st[n]:'P',isD=n=>dp.find(d=>same(d.eleve,n));
+ const c={P:0,A:0,C:0,I:0};el.forEach(n=>c[st(n)]++);
  $('bin').innerHTML=`<div><h2>Appel · <span class="ccl" style="${cst(cl)}">${esc(cl)}</span></h2><p class="mut" style="margin:4px 0 0">${esc(fd(ds,{weekday:'long',day:'numeric',month:'long'}))}</p></div>
- ${el.length?`<p style="margin:0;font-weight:700">${c.P} présent${c.P>1?'s':''} · ${c.A} absent${c.A>1?'s':''} · ${c.I} inapte${c.I>1?'s':''} ponctuel${c.I>1?'s':''}${dp.length?` · ${dp.length} dispensé${dp.length>1?'s':''}`:''}</p>
- <div>${el.map(n=>{const d=isD(n),x=st(n);return `<div class="lv"><span>${esc(n)}${d?` <span class="tag disp">Dispensé${d.inapt==='Partielle'?' partiel':''}</span>`:''}</span><div class="seg ap">${[['P','Prés.','Présent'],['A','Abs.','Absent'],['I','Inapte','Inapte ponctuel']].map(([v,l,t])=>`<button type="button" class="ap${v}" aria-pressed="${x===v}" title="${t}" data-ap="${v}" data-el="${esc(n)}">${l}</button>`).join('')}</div></div>`}).join('')}</div>
+ ${el.length?`<p style="margin:0;font-weight:700">${c.P+c.C} présent${c.P+c.C>1?'s':''} · ${c.A} absent${c.A>1?'s':''} · ${c.C} oubli${c.C>1?'s':''} de carnet · ${c.I} inapte${c.I>1?'s':''} ponctuel${c.I>1?'s':''}${dp.length?` · ${dp.length} dispensé${dp.length>1?'s':''}`:''}</p>
+ <div>${el.map(n=>{const d=isD(n),x=st(n);return `<div class="lv"><span>${esc(n)}${d?` <span class="tag disp">Dispensé${d.inapt==='Partielle'?' partiel':''}</span>`:''}</span><div class="seg ap">${[['P','Prés.','Présent'],['A','Abs.','Absent'],['C','Oubli carnet','Oubli de carnet'],['I','Inapte','Inapte ponctuel']].map(([v,l,t])=>`<button type="button" class="ap${v}" aria-pressed="${x===v}" title="${t}" data-ap="${v}" data-el="${esc(n)}">${l}</button>`).join('')}</div></div>`}).join('')}</div>
  <p style="margin:0"><button type="button" class="ghost" id="ap-all">Tout le monde présent</button></p>`:'<div class="empty">Importez la liste des élèves de cette classe (onglet Élèves) pour faire l\'appel.</div>'}
  <div class="dbtn"><span></span><button type="button" class="add" id="ap-ok">${APB?'Terminé, revenir':'Terminé'}</button></div>`;
  $('bin').onchange=null;
@@ -901,7 +912,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.vac!==undefined)openVac();
  else if(b.dataset.delc){if(b.dataset.ok){S.classes=S.classes.filter(c=>c.nom!==b.dataset.delc);save()}else{b.dataset.ok=1;b.textContent='Confirmer la suppression'}}
  else if(b.dataset.af!==undefined){af=b.dataset.af;renderAgenda()}
- else if(b.dataset.df!==undefined){df=b.dataset.df;renderDisp()}});
+ else if(b.dataset.df!==undefined){df=b.dataset.df;renderDisp()}
+ else if(b.dataset.cf!==undefined){cf=b.dataset.cf;renderCarnets()}});
 $('wprev').onclick=()=>{wk--;renderSemaine()};$('wnext').onclick=()=>{wk++;renderSemaine()};
 $('asearch').oninput=renderAgenda;
 $('aloupe').onclick=()=>{const i=$('asearch'),o=i.hidden;i.hidden=!o;$('aloupe').setAttribute('aria-expanded',o);if(o)i.focus();else{i.value='';renderAgenda()}};
