@@ -124,6 +124,9 @@ main{padding:22px 0 10px}
 .seg button[aria-pressed=true].apP{background:#2e9e5b;color:#fff;border-color:transparent}
 .seg button[aria-pressed=true].apA{background:var(--track);color:#fff;border-color:transparent}
 .seg button[aria-pressed=true].apI{background:var(--bib);color:#1b1714;border-color:transparent}
+.apw{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.seg.ap button.apC{min-width:72px}
+.seg button[aria-pressed=true].apC{background:var(--court);color:#fff;border-color:transparent}
 .td{display:grid;grid-template-columns:30px minmax(0,1fr) 44px;align-items:center;gap:6px;padding:4px 0;border-top:1px solid var(--line)}
 .td:last-of-type{border-bottom:1px solid var(--line)}
 .td input{width:24px;height:24px;margin:0;accent-color:var(--track)}
@@ -459,7 +462,7 @@ function weekGrid(mon,idx){
    const ob=objFor(ds,e.classe,e.activite),bl=findBil(ds,e.classe,e.activite),sq=findSeqL(ds,e.classe,e.activite),oq=sq?null:S.sequences.find(q=>q.classe===e.classe&&same(q.apsa,e.activite)&&((q.lecons||{})[ds]||{}).off);
    if(oq){it.push({s,e:isNaN(f)||f<=s?s+1:f,c:'wb off',st:cst(e.classe),da:`data-seq="${esc(oq.id)}" data-bil="${esc(ds)}"`,h:`<b>${esc(e.classe)}</b><span class="act">${esc(e.activite)}</span><small>${esc(e.debut)}${e.fin?'–'+esc(e.fin):''}</small><i class="offt">Pas cours</i>`});return}
    it.push({s,e:isNaN(f)||f<=s?s+1:f,c:'wb',st:cst(e.classe),da:`data-bil="${esc(ds)}" data-cl="${esc(e.classe)}" data-act="${esc(se?se.titre:e.activite)}" data-apsa="${esc(e.activite)}" data-ety="${se?'seance':'edt'}" data-eid="${esc(se?se.id:e.id)}"${sq?` data-seq="${esc(sq.q.id)}"`:''}`,
-    h:`<b>${esc(e.classe)}</b><span class="act">${sq?esc(sq.short+'/'+sq.tot+' · '+(sq.l.L.titre||e.activite)):esc(se?se.titre:e.activite)}</span>${ob?`<small class="obj">Objectif : ${esc(ob.idees)}</small>`:''}<small>${esc(e.debut)}${e.fin?'–'+esc(e.fin):''}</small><small class="loc">${esc(lname(lid))}</small>${bl?'<i class="ok">Bilan fait</i>':''}${ev||(sq&&sq.l.ev)?'<i class="ev">Éval</i>':''}${rain?'<i class="rain">Pluie</i>':ext?'<i>Ext.</i>':''}${dp?`<i>${dp} disp.</i>`:''}${(()=>{const a=appelSum(ds,e.classe);return a&&(a.abs||a.ina)?`<i>${a.abs?a.abs+' abs.':''}${a.abs&&a.ina?' · ':''}${a.ina?a.ina+' inapte'+(a.ina>1?'s':''):''}</i>`:a&&a.done?'<i class="ok">Appel ✓</i>':''})()}`})});
+    h:`<b>${esc(e.classe)}</b><span class="act">${sq?esc(sq.short+'/'+sq.tot+' · '+(sq.l.L.titre||e.activite)):esc(se?se.titre:e.activite)}</span>${ob?`<small class="obj">Objectif : ${esc(ob.idees)}</small>`:''}<small>${esc(e.debut)}${e.fin?'–'+esc(e.fin):''}</small><small class="loc">${esc(lname(lid))}</small>${bl?'<i class="ok">Bilan fait</i>':''}${ev||(sq&&sq.l.ev)?'<i class="ev">Éval</i>':''}${rain?'<i class="rain">Pluie</i>':ext?'<i>Ext.</i>':''}${dp?`<i>${dp} disp.</i>`:''}${(()=>{const a=appelSum(ds,e.classe);return a&&(a.abs||a.ina||a.car)?`<i>${[a.abs?a.abs+' abs.':'',a.ina?a.ina+' inapte'+(a.ina>1?'s':''):'',a.car?a.car+' carnet'+(a.car>1?'s':''):''].filter(Boolean).join(' · ')}</i>`:a&&a.done?'<i class="ok">Appel ✓</i>':''})()}`})});
   S.reunions.filter(r=>evOn(r,ds)).forEach(r=>{const multi=evD2(r)!==r.date,s=tm(r.heure);if(multi||isNaN(s)){allday.push(r);return}const[a,b]=evSpan(r,ds);
    it.push({s:a,e:b,c:'wb reu',st:ecst(r),da:`data-ed="reunion" data-id="${esc(r.id)}"`,h:`<b>${esc(r.titre)}</b><small>${esc(r.heure)}${r.heureFin?'–'+esc(r.heureFin):''}${r.lieu?' · '+esc(r.lieu):''}</small>`})});
   return{ds,it:lay(it),allday}});
@@ -633,20 +636,21 @@ function bFiles(){const fs=B.files||[],safe=u=>/^blob:/.test(u)?u:'#';
   ${fs.length?`<div class="files">${fs.map(f=>`<div class="fc">${/^image\//.test(f.ct)?`<button type="button" class="th" data-bview="${esc(f.id)}" aria-label="Agrandir"><img src="${esc(safe(URLS[f.id]||''))}" alt="${esc(f.nom)}"></button>`:`<a class="th pdf" href="${esc(safe(URLS[f.id]||''))}" download="${esc(f.nom)}.pdf">PDF</a>`}<div class="fm"><b>${esc(f.nom)}</b></div><div class="fa"><button type="button" class="edit" data-bfdel="${esc(f.id)}">Retirer</button></div></div>`).join('')}</div>`:''}</div>`}
 // appel
 const akey=(ds,cl)=>ds+'|'+cl;
-function appelSum(ds,cl){const a=S.appels[akey(ds,cl)];if(!a)return null;const v=Object.values(a.st||{});return{abs:v.filter(x=>x==='A').length,ina:v.filter(x=>x==='I').length,done:!!a.done}}
-function appelLab(ds,cl){const a=appelSum(ds,cl);return a?(a.abs||a.ina?`Appel · ${a.abs} abs.${a.ina?' · '+a.ina+' inapte'+(a.ina>1?'s':''):''}`:'Appel fait'):'Faire l\'appel'}
+function appelSum(ds,cl){const a=S.appels[akey(ds,cl)];if(!a)return null;const v=Object.values(a.st||{});return{abs:v.filter(x=>x==='A').length,ina:v.filter(x=>x==='I').length,car:Object.keys(a.ca||{}).length,done:!!a.done}}
+function appelLab(ds,cl){const a=appelSum(ds,cl);return a?(a.abs||a.ina||a.car?`Appel · ${a.abs} abs.${a.ina?' · '+a.ina+' inapte'+(a.ina>1?'s':''):''}${a.car?' · '+a.car+' carnet'+(a.car>1?'s':'')+' oublié'+(a.car>1?'s':''):''}`:'Appel fait'):'Faire l\'appel'}
 let APD=null,APB=null;
 function openAppel(ds,cl,back){APD={ds,cl};APB=back||null;drawAppel();if(!$('bdlg').open)$('bdlg').showModal();$('bdlg').scrollTop=0}
 function drawAppel(){const {ds,cl}=APD,k=akey(ds,cl),el=eleves(cl),a=S.appels[k]||{st:{}},dp=dispOn(ds,cl),st=n=>a.st[n]==='A'||a.st[n]==='I'?a.st[n]:'P',isD=n=>dp.find(d=>same(d.eleve,n));
- const c={P:0,A:0,I:0};el.forEach(n=>c[st(n)]++);
+ const c={P:0,A:0,I:0},ca=a.ca||{},cc=el.filter(n=>ca[n]).length;el.forEach(n=>c[st(n)]++);
  $('bin').innerHTML=`<div><h2>Appel · <span class="ccl" style="${cst(cl)}">${esc(cl)}</span></h2><p class="mut" style="margin:4px 0 0">${esc(fd(ds,{weekday:'long',day:'numeric',month:'long'}))}</p></div>
- ${el.length?`<p style="margin:0;font-weight:700">${c.P} présent${c.P>1?'s':''} · ${c.A} absent${c.A>1?'s':''} · ${c.I} inapte${c.I>1?'s':''} ponctuel${c.I>1?'s':''}${dp.length?` · ${dp.length} dispensé${dp.length>1?'s':''}`:''}</p>
- <div>${el.map(n=>{const d=isD(n),x=st(n);return `<div class="lv"><span>${esc(n)}${d?` <span class="tag disp">Dispensé${d.inapt==='Partielle'?' partiel':''}</span>`:''}</span><div class="seg ap">${[['P','Prés.','Présent'],['A','Abs.','Absent'],['I','Inapte','Inapte ponctuel']].map(([v,l,t])=>`<button type="button" class="ap${v}" aria-pressed="${x===v}" title="${t}" data-ap="${v}" data-el="${esc(n)}">${l}</button>`).join('')}</div></div>`}).join('')}</div>
+ ${el.length?`<p style="margin:0;font-weight:700">${c.P} présent${c.P>1?'s':''} · ${c.A} absent${c.A>1?'s':''} · ${c.I} inapte${c.I>1?'s':''} ponctuel${c.I>1?'s':''}${dp.length?` · ${dp.length} dispensé${dp.length>1?'s':''}`:''}${cc?` · ${cc} carnet${cc>1?'s':''} oublié${cc>1?'s':''}`:''}</p>
+ <div>${el.map(n=>{const d=isD(n),x=st(n);return `<div class="lv"><span>${esc(n)}${d?` <span class="tag disp">Dispensé${d.inapt==='Partielle'?' partiel':''}</span>`:''}</span><div class="apw"><div class="seg ap">${[['P','Prés.','Présent'],['A','Abs.','Absent'],['I','Inapte','Inapte ponctuel']].map(([v,l,t])=>`<button type="button" class="ap${v}" aria-pressed="${x===v}" title="${t}" data-ap="${v}" data-el="${esc(n)}">${l}</button>`).join('')}</div><div class="seg ap"><button type="button" class="apC" aria-pressed="${!!ca[n]}" title="Carnet oublié" aria-label="Carnet oublié" data-car="1" data-el="${esc(n)}">${ca[n]?'Carnet ✗':'Carnet'}</button></div></div></div>`}).join('')}</div>
  <p style="margin:0"><button type="button" class="ghost" id="ap-all">Tout le monde présent</button></p>`:'<div class="empty">Importez la liste des élèves de cette classe (onglet Élèves) pour faire l\'appel.</div>'}
  <div class="dbtn"><span></span><button type="button" class="add" id="ap-ok">${APB?'Terminé, revenir':'Terminé'}</button></div>`;
  $('bin').onchange=null;
  $('bin').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ap){const o=S.appels[k]=S.appels[k]||{st:{}};if(b.dataset.ap==='P')delete o.st[b.dataset.el];else o.st[b.dataset.el]=b.dataset.ap;save();const y=$('bdlg').scrollTop;drawAppel();$('bdlg').scrollTop=y}
+  else if(b.dataset.car){const o=S.appels[k]=S.appels[k]||{st:{}},m=o.ca=o.ca||{};if(m[b.dataset.el])delete m[b.dataset.el];else m[b.dataset.el]=1;save();const y=$('bdlg').scrollTop;drawAppel();$('bdlg').scrollTop=y}
   else if(b.id==='ap-all'){const o=S.appels[k]=S.appels[k]||{st:{}};o.st={};save();drawAppel()}
   else if(b.id==='ap-ok'){const o=S.appels[k]=S.appels[k]||{st:{}};o.done=true;save();if(APB)APB();else $('bdlg').close()}}}
 function dispBlock(ds,cl){const dp=dispOn(ds,cl);return dp.length?`<div class="sqprev"><b>Élève${dp.length>1?'s':''} dispensé${dp.length>1?'s':''}</b>${dp.map(d=>`<p style="margin:4px 0 0"><b>${esc(d.eleve)}</b> · inaptitude ${esc((d.inapt||'').toLowerCase())} · retour le ${esc(fd(d.retour,{day:'numeric',month:'short'}))}${d.remarque?` · ${esc(d.remarque)}`:''}</p>`).join('')}</div>`:''}
