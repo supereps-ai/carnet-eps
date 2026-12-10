@@ -157,8 +157,10 @@ main{padding:22px 0 10px}
 .wb{position:absolute;border:0;border-radius:7px;padding:4px 5px;hyphens:auto;display:flex!important;flex-direction:column;justify-content:flex-start;align-items:flex-start;overflow:hidden;text-align:left;background:var(--cc,var(--track));color:var(--ci,#fff);font:500 14px/1.2 Barlow,sans-serif;display:block}
 .wb b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:20px;line-height:1.05;margin-bottom:1px}
 .wb small{display:block;font-size:12px;opacity:.92;margin-top:2px}
-@media(max-width:699px){.wb .loc{display:none}}
+.wscroll{position:relative}
+@media(max-width:699px){.wscroll{overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-left:34px;margin-inline:calc(-1*max(4vw,16px));padding-bottom:6px}.wgrid{grid-template-columns:34px repeat(var(--n),160px);width:max-content;gap:0 6px;margin-inline:0;padding-right:12px;--ph:84px}.wcol,.wgh{scroll-snap-align:start}.wax,.wcorner{position:sticky;left:0;z-index:3;background:var(--bg);box-shadow:6px 0 0 var(--bg)}}
 .wb.reu b{font-size:16px}
+.wb .wxc{font-weight:700;opacity:1}
 .wb.off{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--cc) 45%,#fff) 0 6px,#fff 6px 12px);color:#1b1714;box-shadow:inset 0 0 0 2px var(--cc)}.wb.off b,.wb.off .act,.wb.off small{text-decoration:line-through;text-decoration-thickness:2px}.wb i.offt{background:#1b1714;color:#fff;text-decoration:none}
 .wb.nar{padding:3px;font-size:11px}.wb.nar b{font-size:14px}.wb.nar small,.wb.nar i,.wb.nar .act{display:none}
 .wb i{display:inline-block;font-style:normal;font-weight:700;font-size:11px;background:rgba(0,0,0,.28);color:#fff;border-radius:4px;padding:0 4px;margin:2px 2px 0 0}
@@ -462,22 +464,24 @@ function weekGrid(mon,idx){
    const ob=objFor(ds,e.classe,e.activite),bl=findBil(ds,e.classe,e.activite),sq=findSeqL(ds,e.classe,e.activite),oq=sq?null:S.sequences.find(q=>q.classe===e.classe&&same(q.apsa,e.activite)&&((q.lecons||{})[ds]||{}).off);
    if(oq){it.push({s,e:isNaN(f)||f<=s?s+1:f,c:'wb off',st:cst(e.classe),da:`data-seq="${esc(oq.id)}" data-bil="${esc(ds)}"`,h:`<b>${esc(e.classe)}</b><span class="act">${esc(e.activite)}</span><small>${esc(e.debut)}${e.fin?'–'+esc(e.fin):''}</small><i class="offt">Pas cours</i>`});return}
    it.push({s,e:isNaN(f)||f<=s?s+1:f,c:'wb',st:cst(e.classe),da:`data-bil="${esc(ds)}" data-cl="${esc(e.classe)}" data-act="${esc(se?se.titre:e.activite)}" data-apsa="${esc(e.activite)}" data-ety="${se?'seance':'edt'}" data-eid="${esc(se?se.id:e.id)}"${sq?` data-seq="${esc(sq.q.id)}"`:''}`,
-    h:`<b>${esc(e.classe)}</b><span class="act">${sq?esc(sq.short+'/'+sq.tot+' · '+(sq.l.L.titre||e.activite)):esc(se?se.titre:e.activite)}</span>${ob?`<small class="obj">Objectif : ${esc(ob.idees)}</small>`:''}<small>${esc(e.debut)}${e.fin?'–'+esc(e.fin):''}</small><small class="loc">${esc(lname(lid))}</small>${bl?'<i class="ok">Bilan fait</i>':''}${ev||(sq&&sq.l.ev)?'<i class="ev">Éval</i>':''}${rain?'<i class="rain">Pluie</i>':ext?'<i>Ext.</i>':''}${dp?`<i>${dp} disp.</i>`:''}${(()=>{const a=appelSum(ds,e.classe);return a&&(a.abs||a.ina||a.car)?`<i>${[a.abs?a.abs+' abs.':'',a.car?a.car+' carnet'+(a.car>1?'s':''):'',a.ina?a.ina+' inapte'+(a.ina>1?'s':''):''].filter(Boolean).join(' · ')}</i>`:a&&a.done?'<i class="ok">Appel ✓</i>':''})()}`})});
+    h:`<b>${esc(e.classe)}</b><span class="act">${esc(e.activite)}${sq?' · '+esc(sq.short+'/'+sq.tot):''}</span>${ob?`<small class="obj">Objectif : ${esc(ob.idees)}</small>`:''}<small>${esc(e.debut)}${e.fin?'–'+esc(e.fin):''}</small>${w&&w.t!=null?`<small class="wxc">${isWet(w)?'🌧️':w.pp>=20?'⛅':'☀️'} ${w.t}° · pluie ${w.pp} %</small>`:''}<small class="loc">${esc(lname(lid))}</small>${bl?'<i class="ok">Bilan fait</i>':''}${ev||(sq&&sq.l.ev)?'<i class="ev">Éval</i>':''}${rain?'<i class="rain">Pluie</i>':ext?'<i>Ext.</i>':''}${dp?`<i>${dp} disp.</i>`:''}${(()=>{const a=appelSum(ds,e.classe);return a&&(a.abs||a.ina||a.car)?`<i>${[a.abs?a.abs+' abs.':'',a.car?a.car+' carnet'+(a.car>1?'s':''):'',a.ina?a.ina+' inapte'+(a.ina>1?'s':''):''].filter(Boolean).join(' · ')}</i>`:a&&a.done?'<i class="ok">Appel ✓</i>':''})()}`})});
   S.reunions.filter(r=>evOn(r,ds)).forEach(r=>{const multi=evD2(r)!==r.date,s=tm(r.heure);if(multi||isNaN(s)){allday.push(r);return}const[a,b]=evSpan(r,ds);
    it.push({s:a,e:b,c:'wb reu',st:ecst(r),da:`data-ed="reunion" data-id="${esc(r.id)}"`,h:`<b>${esc(r.titre)}</b><small>${esc(r.heure)}${r.heureFin?'–'+esc(r.heureFin):''}${r.lieu?' · '+esc(r.lieu):''}</small>`})});
   return{ds,it:lay(it),allday}});
  let h0=8,h1=17;cols.forEach(c=>c.it.forEach(x=>{h0=Math.min(h0,Math.floor(x.s));h1=Math.max(h1,Math.ceil(x.e))}));h1=Math.min(h1,24);
  const hrs=[];for(let h=h0;h<h1;h++)hrs.push(`<span style="top:calc(${h-h0}*var(--ph))">${h}h</span>`);
- return `<div class="wgrid" style="--n:${idx.length};--h:${h1-h0}"><div></div>${cols.map(c=>{const d=WX&&WX.D&&WX.D[c.ds],wet=S.pluie[c.ds]||(d&&d.pp>=60);
+ return `<div class="wscroll"><div class="wgrid" style="--n:${idx.length};--h:${h1-h0}"><div class="wcorner"></div>${cols.map(c=>{const d=WX&&WX.D&&WX.D[c.ds],wet=S.pluie[c.ds]||(d&&d.pp>=60);
    return `<div class="wgh ${c.ds===T?'today':''}">${esc(fd(c.ds,{weekday:'short'}).replace('.',''))}<b>${esc(fd(c.ds,{day:'numeric'}))}</b>${d?`<small class="${wet?'rain':''}">${esc(Math.round(d.max)+'° · '+d.pp+' %')}</small>`:S.pluie[c.ds]?'<small class="rain">Pluie</small>':''}${(()=>{const v=vacOn(c.ds);return v?`<span class="vac" title="${esc(v.nom)}">${v.fer?'Férié':'Vacances'}</span>`:''})()}${c.allday.map(r=>`<button class="ad" style="${ecst(r)}" data-ed="reunion" data-id="${esc(r.id)}">${esc(r.titre)}${evD2(r)!==r.date&&r.heure&&c.ds===r.date?' · '+esc(r.heure):''}</button>`).join('')}</div>`}).join('')}
-  <div class="wax">${hrs.join('')}</div>${cols.map(c=>`<div class="wcol ${c.ds===T?'today':''}">${c.it.map(x=>`<button class="${x.c}${x.n>1?' nar':''}" ${x.da} style="${x.st};top:calc(${x.s-h0}*var(--ph) + 1px);height:calc(${x.e-x.s}*var(--ph) - 2px);left:calc(${x.l}*100%/${x.n} + 2px);width:calc(100%/${x.n} - 4px)">${x.h}</button>`).join('')}</div>`).join('')}</div>
+  <div class="wax">${hrs.join('')}</div>${cols.map(c=>`<div class="wcol ${c.ds===T?'today':''}">${c.it.map(x=>`<button class="${x.c}${x.n>1?' nar':''}" ${x.da} style="${x.st};top:calc(${x.s-h0}*var(--ph) + 1px);height:calc(${x.e-x.s}*var(--ph) - 2px);left:calc(${x.l}*100%/${x.n} + 2px);width:calc(100%/${x.n} - 4px)">${x.h}</button>`).join('')}</div>`).join('')}</div></div>
   <div class="wleg"><b>Couleurs des classes :</b>${allCl().map(c=>`<button class="cchip" data-col="${esc(c)}" style="${cst(c)}">${esc(c)}</button>`).join('')}</div>
   <p class="note">Touchez un cours pour ouvrir sa séquence (ou son bilan s'il n'en a pas) et fixer les objectifs de la séance suivante. Touchez une classe ci-dessus pour changer sa couleur. Les événements sont en bleu : touchez-en un pour changer sa couleur.</p>`}
+let WKEY='';
 function renderSemaine(){const mon=add(today,(today.getDay()===0?1:today.getDay()===6?2:1-today.getDay())+wk*7);
  {const n=isoWk(mon),pair=n%2===0;
   $('wtitle').innerHTML=esc('Semaine du '+mon.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))+`<br><span class="wpar ${pair?'p':''}">Semaine ${n} · ${pair?'paire':'impaire'}</span>`}
  const idx=S.edt.some(e=>+e.jour===6)||S.reunions.some(r=>r.date===iso(add(mon,5)))?[0,1,2,3,4,5]:[0,1,2,3,4];
- $('days').innerHTML=weekGrid(mon,idx);
+ {const o=$('days').querySelector('.wscroll'),osl=o?o.scrollLeft:0;$('days').innerHTML=weekGrid(mon,idx);const sc=$('days').querySelector('.wscroll');
+  if(sc){const k=iso(mon);if(k!==WKEY){WKEY=k;const tc=sc.querySelector('.wcol.today');sc.scrollLeft=0;sc.scrollLeft=tc?tc.getBoundingClientRect().left-sc.getBoundingClientRect().left-40:0}else sc.scrollLeft=osl}}
 {const qs=[...S.sequences].sort((a,b)=>a.debut.localeCompare(b.debut));
   $('sq-list').innerHTML=qs.length?qs.map(q=>{const act=seqLessons(q).filter(l=>!l.off),nE=act.filter(l=>l.ev).length,done=act.filter(l=>l.ds<T).length,ev1=act.find(l=>l.ev),fin=act.length&&act[act.length-1].ds<T;
    return `<div class="row" style="${fin?'opacity:.6':''}"><div class="t">${done}<small>sur ${act.length}</small></div><div><h3><span class="ccl" style="${cst(q.classe)}">${esc(q.classe)}</span> · ${esc(q.apsa)}</h3><p class="mut">${fin?'Terminée':'Du '+esc(fd(q.debut,{day:'numeric',month:'short'}))+(ev1?' · évaluation le '+esc(fd(ev1.ds,{day:'numeric',month:'short'})):'')} · ${act.length-nE} leçons + ${nE} éval.</p><div class="sqbar" style="${cst(q.classe)};margin-top:6px"><span style="width:${act.length?Math.round(done/act.length*100):0}%"></span></div></div><button class="edit" data-seq="${esc(q.id)}">Ouvrir</button></div>`}).join(''):'<div class="empty">Créez une séquence pour chaque classe et activité : leçon 1, date d\'évaluation, et l\'échéancier se construit tout seul.</div>'}
@@ -688,10 +692,12 @@ function drawSeq(){const q=S.sequences.find(x=>x.id===QID);if(!q){$('bdlg').clos
  $('bin').innerHTML=`<div style="${cst(q.classe)}"><h2><span class="ccl">${esc(q.classe)}</span> · ${esc(q.apsa)}</h2>
   <p class="mut" style="margin:4px 0 0">${nL} leçon${nL>1?'s':''} + ${nE} d'évaluation${ev1?' · évaluation à partir du '+esc(df(ev1.ds)):''}</p>
   <div class="sqbar" aria-hidden="true"><span style="width:${act.length?Math.round(done/act.length*100):0}%"></span></div>
-  <p class="small" style="margin:6px 0 0;font-weight:600">${done} sur ${act.length} faite${done>1?'s':''}${nx?' · prochaine : '+esc(lLab(nx,nE).toLowerCase())+', '+esc(fd(nx.ds,{weekday:'long',day:'numeric',month:'long'})):act.length?' · séquence terminée':''}</p></div>
+  <p class="small" style="margin:6px 0 0;font-weight:600">${done} sur ${act.length} faite${done>1?'s':''}${nx?' · prochaine : '+esc(lLab(nx,nE).toLowerCase())+', '+esc(fd(nx.ds,{weekday:'long',day:'numeric',month:'long'})):act.length?' · séquence terminée':''}</p><p class="small mut" style="margin:6px 0 0">Touchez une leçon pour l'ouvrir : vous pourrez écrire son titre et ses objectifs.</p></div>
   <div class="sql" style="${cst(q.classe)}">${ls.length?ls.map(row).join(''):`<div class="empty">Aucun cours de ${esc(q.classe)} en ${esc(q.apsa)} trouvé à partir du ${esc(df(q.debut))} dans l'emploi du temps type.</div>`}</div>
   <div class="dbtn"><button type="button" class="ghost" id="sq-edit">Modifier la séquence</button><button type="button" class="add" id="sq-close">Fermer</button></div>`;
  const L=ds=>{q.lecons=q.lecons||{};return q.lecons[ds]=q.lecons[ds]||{}};
+ $('bin').oninput=e=>{const t=e.target;if(t.dataset.lt){L(t.dataset.lt).titre=t.value.trim();save();const h=t.closest('.sq').querySelector('.sqt');if(h)h.textContent=t.value.trim()||'Titre à définir'}else if(t.dataset.lo){L(t.dataset.lo).obj=t.value.trim();save()}};
+ $('bin').onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.lt){e.preventDefault();e.target.blur()}};
  $('bin').onchange=e=>{const t=e.target;if(t.dataset.lt){L(t.dataset.lt).titre=t.value.trim();save();const h=t.closest('.sq').querySelector('.sqt');if(h)h.textContent=t.value.trim()||'Titre à définir'}else if(t.dataset.lo){L(t.dataset.lo).obj=t.value.trim();save()}else if(t.dataset.lev){L(t.dataset.lev).ev=t.checked;save();sqRedraw()}};
  $('bin').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.lx){QX=QX===b.dataset.lx?null:b.dataset.lx;sqRedraw()}
@@ -895,7 +901,7 @@ function openForm(ty,id,pre){const D=DEF[ty],it=id?S[D.k].find(x=>x.id===id):nul
   let obj=it;if(it)Object.assign(it,o);else{obj={id:ty[0]+Date.now().toString(36),...o};S[D.k].push(obj)}$('dlg').close();save();if(ty==='reunion')askClash(obj)};
  $('dlg').showModal()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.v){document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+b.dataset.v));scrollTo(0,0)}
+ if(b.dataset.v){document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+b.dataset.v));scrollTo(0,0);if(b.dataset.v==='semaine'){WKEY='';renderSemaine()}}
  else if(b.dataset.loc!==undefined)openLoc();
  else if(b.dataset.new)openForm(b.dataset.new);
  else if(b.dataset.ed)openForm(b.dataset.ed,b.dataset.id);
